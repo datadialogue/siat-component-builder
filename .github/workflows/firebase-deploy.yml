@@ -19,6 +19,9 @@ concurrency:
 jobs:
   build_and_test:
     runs-on: ubuntu-latest
+    env:
+      HAS_FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+      HAS_FIREBASE_PROJECT: ${{ vars.FIREBASE_PROJECT_ID != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +42,7 @@ jobs:
 
       # Deploy PR preview channel when FIREBASE_SERVICE_ACCOUNT is configured
       - name: Deploy Firebase Preview Channel
-        if: github.event_name == 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != ''
+        if: github.event_name == 'pull_request' && env.HAS_FIREBASE_SA == 'true' && env.HAS_FIREBASE_PROJECT == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -48,7 +51,7 @@ jobs:
 
       # Deploy live Hosting + Firestore rules/indexes on branch push
       - name: Deploy to Firebase Hosting (Live)
-        if: github.event_name != 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != ''
+        if: github.event_name != 'pull_request' && env.HAS_FIREBASE_SA == 'true' && env.HAS_FIREBASE_PROJECT == 'true'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -57,10 +60,13 @@ jobs:
           projectId: ${{ vars.FIREBASE_PROJECT_ID }}
 
       - name: Deploy Firestore Rules & Indexes
-        if: github.event_name != 'pull_request' && secrets.FIREBASE_SERVICE_ACCOUNT != '' && vars.FIREBASE_PROJECT_ID != ''
+        if: github.event_name != 'pull_request' && env.HAS_FIREBASE_SA == 'true' && env.HAS_FIREBASE_PROJECT == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         run: |
-          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > /tmp/fb-sa.json
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > /tmp/fb-sa.json
           GOOGLE_APPLICATION_CREDENTIALS=/tmp/fb-sa.json npx --yes firebase-tools deploy \
             --only firestore:rules,firestore:indexes \
-            --project "${{ vars.FIREBASE_PROJECT_ID }}"
+            --project "$FIREBASE_PROJECT_ID"
           rm -f /tmp/fb-sa.json
