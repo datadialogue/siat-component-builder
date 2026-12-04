@@ -73,6 +73,7 @@ jobs:
 
       - name: Deploy Firestore Rules & Indexes
         if: github.event_name == 'push' && steps.fs_changed.outputs.changed == 'true' && env.HAS_FIREBASE_SA == 'true' && env.HAS_FIREBASE_PROJECT == 'true'
+        continue-on-error: true
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}

@@ -5,17 +5,14 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function userEmail() {
-      return signedIn() && request.auth.token.email != null
-        ? request.auth.token.email.lower()
-        : '';
-    }
-
     function isTeamMemberData(teamData) {
       return signedIn() && (
         teamData.ownerId == request.auth.uid ||
-        (teamData.memberUids is list && request.auth.uid in teamData.memberUids) ||
-        (teamData.memberEmails is list && userEmail() != '' && userEmail() in teamData.memberEmails)
+        request.auth.uid in teamData.memberUids ||
+        (request.auth.token.email != null && (
+          request.auth.token.email.lower() in teamData.memberEmails ||
+          request.auth.token.email in teamData.memberEmails
+        ))
       );
     }
 
@@ -40,7 +37,14 @@ service cloud.firestore {
 
     // User-created teams
     match /teams/{teamId} {
-      allow read: if isTeamMemberData(resource.data);
+      allow read: if signedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in resource.data.memberUids ||
+        (request.auth.token.email != null && (
+          request.auth.token.email.lower() in resource.data.memberEmails ||
+          request.auth.token.email in resource.data.memberEmails
+        ))
+      );
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.name is string
