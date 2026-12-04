@@ -106,7 +106,7 @@ export default defineComponent<Props>({
 
     return (
       <div {...ctx.root('timeline', { padding: pad })}
-        data-layout={p.layout} data-ac={accent} data-on={t.onAccent} data-mu={t.muted} data-hd={t.heading} data-bd={t.border}
+        data-layout={p.layout} data-ac={accent} data-on={t.onAccent} data-mu={t.muted} data-hd={t.heading} data-bd={t.border} data-pill={t.pill}
         {...(p.animate ? { 'data-anim': '1' } : {})}>
         {p.heading && <h2 {...ctx.edit('heading', 'text')} style={sx.heading(32, { margin: p.intro ? '0 0 8px 0' : '0 0 28px 0' })}>{p.heading}</h2>}
         {p.intro && <p {...ctx.edit('intro', 'text')} style={sx.text({ color: t.muted, margin: '0 0 28px 0', maxWidth: '680px' })}>{p.intro}</p>}
@@ -135,7 +135,7 @@ export default defineComponent<Props>({
                 marker && (
                   <div key={`g${k}`} id={gid(k)} className="sftl-group" data-g={String(k)} style={{ position: 'relative', margin: 0, padding: '0 0 20px 36px', scrollMarginTop: '80px' }}>
                     <span className="sftl-line" aria-hidden="true" style={line} />
-                    <span {...ctx.edit(`entries.${i}.group`, 'text')} style={sx.eyebrow({ position: 'relative', display: 'inline-block', padding: '5px 12px', borderRadius: '999px', background: accent, color: t.onAccent, textTransform: 'none', letterSpacing: '.04em', fontSize: '14px' })}>{groups[k].label}</span>
+                    <span {...ctx.edit(`entries.${i}.group`, 'text')} style={sx.eyebrow({ position: 'relative', display: 'inline-block', padding: '5px 12px', borderRadius: t.pill, background: accent, color: t.onAccent, textTransform: 'none', letterSpacing: '.04em', fontSize: '14px' })}>{groups[k].label}</span>
                   </div>
                 ),
                 <div key={e._id ?? i} className="sftl-e" data-g={String(k)} {...ctx.item('entries', i)} style={{ position: 'relative', margin: 0, padding: '0 0 36px 36px', boxSizing: 'border-box' }}>

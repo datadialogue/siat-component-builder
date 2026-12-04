@@ -6,15 +6,28 @@ Build interactive components for the SIAT website, then paste them into SFU's AE
 
 1. **Pick** a component on the left: Split Gallery, Hero / Carousel, Image Hover Reveal, Card Grid, Stats, Accordion, Tabs, or Custom Block.
 2. **Edit:**
-   - Click anything in the preview to jump to its settings.
-   - Double-click text to type in place.
+   - Click anything in the preview to select it. A toolbar appears on it to move, duplicate, add, delete, replace an image or open it in the panel. The panel opens that item on its own; use the arrows to step through items and ← or Esc to go back.
+   - Click selected text again (or double-click) to type in place.
    - Drag items in the preview or the panel to reorder them.
    - Drop image files onto images to preview them.
-3. **Style:** use the **Style** tab for variants, theme, colours, corners and width, and the **Motion** tab for entrance animations, hover effects and component behaviour.
+3. **Style:** use the **Style** tab for variants, theme, colours (SFU, SIAT, and tints and shades of each), background, corners and width, and the **Motion** tab for entrance animations, hover effects and component behaviour.
+   - **Sizes:** the Style tab lists each text part (for example Cards › Title) with a size slider that applies to every item. You can also select text in the preview and use **A−/A+** on its toolbar. **Text size** under Theme scales all text.
+   - **Global settings** (globe icon) apply to every component. They start at the SFU defaults, such as square corners like sfu.ca. A value set on one component shows in blue, and its **Global** button switches it back.
 4. **Check** each size with the toolbar icons (Full, Column, Tablet, Phone) or drag the frame edges. Turn on **Live SFU CSS** to see it with sfu.ca's real stylesheet.
 5. **Export:** copy the HTML. In AEM, add an **HTML** component, click Edit, paste and save.
 6. **Images:** upload them to AEM Assets and paste their `/content/dam/…` path into the image field. Dropped files only show in the preview, and Export will warn you.
 7. **Edit later:** keep "Include edit data" on when you export. Then **Open** (folder icon) and paste the snippet back in. **Saved** (bookmark icon) keeps named versions in this browser.
+
+## Mockup: build a page
+
+The **Mockup** tab builds a whole page from components, the way you would lay out a page in Canva.
+
+- **Add** sections from the left panel: click a thumbnail (or one of its variants) or drag it onto the page. Hover between two sections for a **+**, or use **Add section** at the bottom.
+- **Edit in place:** click any section to edit it with the panel on the right. Click text twice to type, and use the toolbars for items and sizes, as in Build.
+- **Hover a section** for its bar: drag ⠿ to move it, move it up or down, **switch** component, duplicate, copy its HTML, or delete it.
+- **Switch** shows your section's content in every other component and variant. Pick one to swap; ⌘Z undoes it.
+- **Sections** lists the page in order (drag to reorder, double-click to rename). The page menu at the top opens other pages and creates new ones: blank, the SIAT homepage, or the showcase layouts.
+- **Export** lists each section's HTML. Each section is its own AEM HTML component, so paste them in order.
 
 ## For developers
 

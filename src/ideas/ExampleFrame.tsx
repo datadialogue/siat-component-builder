@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Doc } from '../lib/types';
 import { renderDoc } from '../export/render';
+import { useStore } from '../store';
 import shim from '../editor/preview/clf4-shim.css?raw';
 
 const STAGE_H = 560;
@@ -28,15 +29,16 @@ export function ExampleFrame({ doc, stage = false }: { doc: Doc; stage?: boolean
     return () => io.disconnect();
   }, []);
 
+  const globals = useStore((s) => s.globals);
   const srcDoc = useMemo(() => {
     if (!near) return '';
-    const { html, error } = renderDoc(doc, { preview: false });
+    const { html, error } = renderDoc(doc, { preview: false, globals });
     const body = error ? `<p style="color:#b00;font:14px sans-serif;">${error}</p>` : html;
     const spacer = (t: string) => `<div style="height:${Math.round(STAGE_H * 0.75)}px;display:flex;align-items:${t === 'top' ? 'flex-end' : 'flex-start'};justify-content:center;padding:12px;color:#a1a1aa;font:12px system-ui,sans-serif;">${t === 'top' ? 'Scroll ↓' : '↑'}</div>`;
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${shim}</style>
 <style>html{overflow:${stage ? 'auto' : 'hidden'}}body{padding:16px;background:#fff}.main__content,.main__content--content,.page-content,.page-content__main{display:block;padding:0;margin:0}</style></head>
 <body>${stage ? spacer('top') : ''}<section class="main"><div class="main__content"><div class="main__content--content"><div class="page-content"><div class="page-content__main"><div class="html section">${body}</div></div></div></div></div></section>${stage ? spacer('bottom') : ''}</body></html>`;
-  }, [doc, near, stage]);
+  }, [doc, near, stage, globals]);
 
   useEffect(() => {
     const f = frame.current;

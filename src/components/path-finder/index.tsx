@@ -96,7 +96,7 @@ export default defineComponent<Props>({
     const cardBg = t.dark ? t.surface : t.bg === 'transparent' ? t.surfaceAlt : '#ffffff';
 
     const chip: CSSProperties = sx.buttonReset({
-      display: 'inline-block', padding: '10px 18px', borderRadius: '999px', border: '2px solid transparent',
+      display: 'inline-block', padding: '10px 18px', borderRadius: t.pill, border: '2px solid transparent',
       fontFamily: t.font, fontSize: '16px', fontWeight: 700, lineHeight: 1.2,
       transition: 'background-color .2s ease, color .2s ease, border-color .2s ease',
     });
@@ -192,7 +192,7 @@ export default defineComponent<Props>({
                     {tags.length > 0 && (
                       <div {...ctx.edit(`options.${i}.tags`, 'text')} style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '0 0 18px 0', padding: 0 }}>
                         {tags.map((tg, k) => (
-                          <span key={k} style={sx.small({ display: 'inline-block', padding: '4px 10px', borderRadius: '999px', background: t.dark ? 'rgba(255,255,255,.14)' : t.surfaceAlt === cardBg ? '#ffffff' : t.surfaceAlt, color: t.dark ? '#ffffff' : t.heading, fontSize: '13px', fontWeight: 700 })}>{tg}</span>
+                          <span key={k} style={sx.small({ display: 'inline-block', padding: '4px 10px', borderRadius: t.pill, background: t.dark ? 'rgba(255,255,255,.14)' : t.surfaceAlt === cardBg ? '#ffffff' : t.surfaceAlt, color: t.dark ? '#ffffff' : t.heading, fontSize: '13px', fontWeight: 700 })}>{tg}</span>
                         ))}
                       </div>
                     )}

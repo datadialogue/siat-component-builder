@@ -5,11 +5,15 @@ import { useStore } from '../store';
 import { decodeState } from '../export/state';
 import { getComponent } from '../components/registry';
 import type { Doc } from '../lib/types';
+import { pinExportedGlobals } from '../lib/common';
 import { Help, inputCls, cx } from './ui';
 
 export function parseImport(text: string): Doc | null {
   const fromHtml = decodeState(text);
-  if (fromHtml) return fromHtml;
+  if (fromHtml) {
+    const { globals, ...doc } = fromHtml;
+    return { ...doc, common: pinExportedGlobals(getComponent(doc.component), doc.common, globals) };
+  }
   try {
     const o = JSON.parse(text);
     const d = o.doc ?? o;

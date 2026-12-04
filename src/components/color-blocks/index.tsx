@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { LayoutDashboard } from 'lucide-react';
 import { defineComponent, type ImageValue } from '../../lib/types';
 import { placeholderImage } from '../../lib/placeholder';
-import { SFU } from '../../theme/theme';
+import { SFU, SIAT } from '../../theme/theme';
 import runtime from './runtime.es5.js?raw';
 
 /*
@@ -11,7 +11,7 @@ import runtime from './runtime.es5.js?raw';
  * when the row collapses on small screens.
  */
 
-type Swatch = 'auto' | 'red' | 'darkRed' | 'charcoal' | 'black' | 'paleGrey' | 'white';
+type Swatch = 'auto' | 'red' | 'darkRed' | 'charcoal' | 'black' | 'paleGrey' | 'white' | 'yale' | 'emerald' | 'sandy' | 'alabaster';
 interface Tile {
   _id?: string;
   kind: 'text' | 'image';
@@ -28,7 +28,7 @@ interface Props {
   heading: string;
   intro: string;
   tiles: Tile[];
-  palette: 'mixed' | 'bold' | 'quiet';
+  palette: 'mixed' | 'bold' | 'quiet' | 'siat';
   gap: '0' | '4' | '12' | '24';
   height: number;
   titleSize: 'md' | 'lg';
@@ -42,11 +42,16 @@ const SW: Record<Exclude<Swatch, 'auto'>, { bg: string; h: string; t: string; a:
   black: { bg: SFU.black, h: '#ffffff', t: 'rgba(255,255,255,.82)', a: '#ffffff' },
   paleGrey: { bg: SFU.paleGrey, h: SFU.charcoal, t: '#1a1a1a', a: SFU.darkRed },
   white: { bg: SFU.white, h: SFU.charcoal, t: '#1a1a1a', a: SFU.darkRed, line: SFU.lightGrey },
+  yale: { bg: SIAT.yale, h: '#ffffff', t: 'rgba(255,255,255,.88)', a: '#ffffff' },
+  emerald: { bg: SIAT.emerald, h: '#ffffff', t: 'rgba(255,255,255,.9)', a: '#ffffff' },
+  sandy: { bg: SIAT.sandy, h: '#000000', t: 'rgba(0,0,0,.86)', a: '#000000' },
+  alabaster: { bg: SIAT.alabaster, h: SFU.charcoal, t: '#1a1a1a', a: SFU.darkRed },
 };
 const PALETTES: Record<Props['palette'], Exclude<Swatch, 'auto'>[]> = {
   mixed: ['red', 'white', 'charcoal', 'paleGrey', 'darkRed', 'black'],
   bold: ['red', 'black', 'darkRed', 'charcoal'],
   quiet: ['paleGrey', 'white'],
+  siat: ['yale', 'sandy', 'emerald', 'red', 'alabaster', 'charcoal'],
 };
 
 const newTile = (i: number): Tile => ({
@@ -64,6 +69,7 @@ const newTile = (i: number): Tile => ({
 const swatchOptions = [
   { value: 'auto', label: 'Auto' }, { value: 'red', label: 'SFU Red' }, { value: 'darkRed', label: 'Dark Red' },
   { value: 'charcoal', label: 'Charcoal' }, { value: 'black', label: 'Black' }, { value: 'paleGrey', label: 'Pale Grey' }, { value: 'white', label: 'White' },
+  { value: 'yale', label: 'Yale Blue' }, { value: 'emerald', label: 'Dark Emerald' }, { value: 'sandy', label: 'Sandy Brown' }, { value: 'alabaster', label: 'Alabaster Grey' },
 ];
 
 export default defineComponent<Props>({
@@ -93,7 +99,7 @@ export default defineComponent<Props>({
         { key: 'wide', type: 'toggle', label: 'Wide', help: 'Takes about two tiles of space. Drops to full width on small screens.' },
       ],
     },
-    { key: 'palette', type: 'select', label: 'Palette', tab: 'style', options: [{ value: 'mixed', label: 'Mixed' }, { value: 'bold', label: 'Bold' }, { value: 'quiet', label: 'Quiet' }], help: 'Colours used by tiles set to "Auto".' },
+    { key: 'palette', type: 'select', label: 'Palette', tab: 'style', options: [{ value: 'mixed', label: 'Mixed' }, { value: 'bold', label: 'Bold' }, { value: 'quiet', label: 'Quiet' }, { value: 'siat', label: 'SIAT' }], help: 'Colours used by tiles set to "Auto". SIAT mixes Yale Blue, Sandy Brown, Dark Emerald and Cherry.' },
     { key: 'gap', type: 'select', label: 'Gap', tab: 'style', options: [{ value: '0', label: '0' }, { value: '4', label: 'XS' }, { value: '12', label: 'M' }, { value: '24', label: 'L' }] },
     { key: 'height', type: 'number', label: 'Tile height', tab: 'style', min: 160, max: 520, step: 20, unit: 'px', help: 'Minimum height. Tiles grow to fit their text.' },
     { key: 'titleSize', type: 'select', label: 'Title size', tab: 'style', options: [{ value: 'md', label: 'M' }, { value: 'lg', label: 'L' }] },
@@ -111,6 +117,7 @@ export default defineComponent<Props>({
     { name: 'Audience hub', props: { palette: 'mixed', gap: '0', titleSize: 'md' }, common: { radius: 'none', shadow: 'none', hover: 'zoom' } },
     { name: 'Bold', props: { palette: 'bold', gap: '4', titleSize: 'lg' }, common: { radius: 'none', shadow: 'none', hover: 'zoom' } },
     { name: 'Quiet', props: { palette: 'quiet', gap: '12', titleSize: 'md' }, common: { radius: 'md', shadow: 'none', hover: 'lift' } },
+    { name: 'SIAT colours', props: { palette: 'siat', gap: '0', titleSize: 'md' }, common: { radius: 'none', shadow: 'none', hover: 'zoom' } },
   ],
   runtime,
   render(p, ctx) {

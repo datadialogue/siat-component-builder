@@ -3,14 +3,48 @@ import { Monitor, PanelLeft, Tablet, Smartphone, Play, AlertCircle } from 'lucid
 import { useStore, VIEWPORTS, undo, redo } from '../store';
 import { renderDoc } from '../export/render';
 import { getIn } from '../lib/path';
+import { effectiveCommon } from '../lib/common';
+import { newItemFor, walkFields } from '../lib/fieldPath';
+import { partKey, partsInMarkup } from '../export/sizes';
+import { getComponent } from '../components/registry';
 import { previewDocument } from './preview/previewDoc';
+import { renderSection, copyText, parsePayload, includeStatePref } from '../page/util';
+import { newDoc } from '../store';
 import { cx, fileToDataUrl, Help, IconButton, Switch, Tip } from './ui';
 
 const ICONS: Record<string, typeof Monitor> = { full: Monitor, column: PanelLeft, tablet: Tablet, phone: Smartphone };
 const BODY_PAD = 32; // preview body padding (16px each side)
 
-export function Preview() {
+/** Selection + what the in-preview toolbar needs to know about it. */
+function selectMessage() {
+  const st = useStore.getState();
+  const path = st.selected;
+  const def = getComponent(st.doc.component);
+  const section = st.mode === 'page' ? st.active : undefined;
+  if (!path || !def) return { type: 'select', path, section };
+  const chain = walkFields(def.fields, st.doc.props, path);
+  const step = chain.items[chain.items.length - 1];
+  const label = [step?.title, chain.leaf && (!step || chain.leaf.label !== step.title) ? chain.leaf.label : null].filter(Boolean).join(' · ');
+  const textual = chain.leaf && (chain.leaf.type === 'text' || chain.leaf.type === 'richtext');
+  const part = textual ? partKey(path) : null;
+  return {
+    type: 'select', path, section,
+    info: {
+      label: label || path,
+      size: part ? { part, pct: st.doc.props._sizes?.[part] ?? 100 } : null,
+      item: step ? {
+        key: step.listPath, index: step.index, noun: step.noun,
+        canPrev: step.index > 0, canNext: step.index < step.count - 1,
+        canAdd: step.count < step.max, canDel: step.count > step.min,
+      } : null,
+    },
+  };
+}
+
+export function Preview({ page = false }: { page?: boolean }) {
   const doc = useStore((s) => s.doc);
+  const pageData = useStore((s) => (page ? s.page : null));
+  const active = useStore((s) => s.active);
   const selected = useStore((s) => s.selected);
   const ui = useStore((s) => s.ui);
   const setUi = useStore((s) => s.setUi);
@@ -19,12 +53,26 @@ export function Preview() {
   const [ready, setReady] = useState(false);
   const [avail, setAvail] = useState({ w: 800, h: 600 });
 
-  const result = useMemo(() => renderDoc(doc, { preview: true }), [doc]);
-  const srcDoc = useMemo(() => previewDocument(ui.liveCss), [ui.liveCss]);
+  const globals = useStore((s) => s.globals);
+  const result = useMemo(() => (page ? { html: '' } : renderDoc(doc, { preview: true, globals })), [doc, globals, page]);
+  const sections = useMemo(() => (pageData?.sections ?? []).map((d) => {
+    const r = renderSection(d, globals, true);
+    const html = r.error ? `<div style="padding:16px;border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;font:14px system-ui,sans-serif;">${r.error.replace(/</g, '&lt;')}</div>` : r.html;
+    return { id: d.instanceId, label: d.name || getComponent(d.component)?.name || d.component, html };
+  }), [pageData, globals]);
+  const activeHtml = page ? sections.find((x) => x.id === active)?.html ?? '' : result.html;
+  const srcDoc = useMemo(() => previewDocument(ui.liveCss, page), [ui.liveCss, page]);
+
+  // Which text parts exist, for the Sizes section.
+  useEffect(() => {
+    const parts = partsInMarkup(activeHtml);
+    const cur = useStore.getState().ui.parts;
+    if (parts.map((p) => p.key).join('|') !== cur.map((p) => p.key).join('|')) setUi({ parts });
+  }, [activeHtml, setUi]);
 
   // Replay entrance animation when asked, or when animation settings change.
-  const c = doc.common;
-  const animKey = `${c.entrance}|${c.duration}|${c.delay}|${c.stagger}|${c.easing}|${doc.component}|${ui.replayNonce}`;
+  const c = effectiveCommon(getComponent(doc.component), doc.common, globals);
+  const animKey = page ? `${ui.replayNonce}` : `${c.entrance}|${c.duration}|${c.delay}|${c.stagger}|${c.easing}|${doc.component}|${ui.replayNonce}`;
   const lastAnim = useRef('');
 
   const post = (m: any) => iframe.current?.contentWindow?.postMessage({ __sfub: 1, ...m }, '*');
@@ -35,11 +83,14 @@ export function Preview() {
     if (!ready) return;
     const replay = lastAnim.current !== animKey;
     lastAnim.current = animKey;
-    post({ type: 'render', html: result.html, replay });
-    post({ type: 'select', path: useStore.getState().selected });
-  }, [result.html, ready, animKey]);
+    if (page) post({ type: 'sections', list: sections, replay });
+    else post({ type: 'render', html: result.html, replay });
+    post(selectMessage());
+  }, [result.html, sections, ready, animKey]);
 
-  useEffect(() => { if (ready) post({ type: 'select', path: selected }); }, [selected, ready]);
+  useEffect(() => { if (ready) post(selectMessage()); }, [selected, active, ready]);
+  // Bring a newly added / picked section into view.
+  useEffect(() => { if (ready && page && active) post({ type: 'reveal', section: active }); }, [active, ready, page]);
 
   // Messages from the iframe bridge
   useEffect(() => {
@@ -47,10 +98,46 @@ export function Preview() {
       if (e.source !== iframe.current?.contentWindow) return;
       const m = e.data;
       if (!m?.__sfub) return;
-      const st = useStore.getState();
+      let st = useStore.getState();
+      // Page mode: a message from another section first makes that section active.
+      if (st.mode === 'page' && m.section && m.type !== 'sectionAction') {
+        if (m.type === 'select') {
+          st.activate(m.section, m.path);
+          if (m.path) st.setUi({ tab: 'content' });
+          return;
+        }
+        if (m.section !== st.active) st.activate(m.section);
+        st = useStore.getState();
+      }
       switch (m.type) {
         case 'ready': setReady(true); break;
         case 'select': st.select(m.path); if (m.path) st.setUi({ tab: 'content' }); break;
+        case 'sectionAction': {
+          const list = st.page?.sections ?? [];
+          const i = list.findIndex((x) => x.instanceId === m.section);
+          if (i < 0) break;
+          if (m.action === 'up') st.moveSection(i, i - 1);
+          else if (m.action === 'down') st.moveSection(i, i + 1);
+          else if (m.action === 'dup') st.duplicateSection(m.section);
+          else if (m.action === 'del') st.removeSection(m.section);
+          else if (m.action === 'copy') await copyText(renderSection(list[i], st.globals, false, includeStatePref()).html);
+          else if (m.action === 'switch') {
+            st.activate(m.section);
+            st.setUi({ pageTab: 'switch', panel: window.innerWidth < 1024 ? 'library' : st.ui.panel });
+          }
+          break;
+        }
+        case 'addAt': st.setUi({ pageTab: 'add', addAt: m.at, panel: window.innerWidth < 1024 ? 'library' : st.ui.panel }); break;
+        case 'insertSection': {
+          const p = parsePayload(m.payload);
+          if (p && getComponent(p.component)) st.addSection(newDoc(p.component, p.preset), m.at);
+          break;
+        }
+        case 'moveSection': {
+          const from = (st.page?.sections ?? []).findIndex((x) => x.instanceId === m.id);
+          if (from >= 0) st.moveSection(from, m.to > from ? m.to - 1 : m.to);
+          break;
+        }
         case 'focusField': st.select(m.path, true); st.setUi({ tab: 'content', panel: window.innerWidth < 1024 ? 'inspector' : st.ui.panel }); break;
         case 'text': if (m.path) st.setValue(`props.${m.path}`, m.value); break;
         case 'move': st.moveItem(`props.${m.key}`, m.from, m.to); break;
@@ -61,6 +148,26 @@ export function Preview() {
           const name = (m.file as File).name?.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') ?? '';
           st.setValue(`props.${m.path}`, { ...cur, src, alt: cur.alt && !/^Describe/.test(cur.alt) ? cur.alt : name });
           st.select(m.path);
+          break;
+        }
+        case 'size': {
+          const cur = st.doc.props._sizes?.[m.part] ?? 100;
+          st.setSize(m.part, cur + m.delta);
+          break;
+        }
+        case 'itemAction': {
+          const lp = `props.${m.key}`;
+          const d = getComponent(st.doc.component);
+          const step = d && walkFields(d.fields, st.doc.props, `${m.key}.${m.index}`).items.pop();
+          if (!step) break;
+          if (m.action === 'prev' && m.index > 0) st.moveItem(lp, m.index, m.index - 1);
+          else if (m.action === 'next' && m.index < step.count - 1) st.moveItem(lp, m.index, m.index + 1);
+          else if (m.action === 'dup' && step.count < step.max) st.duplicateItem(lp, m.index);
+          else if (m.action === 'add' && step.count < step.max) { const it = newItemFor(step); if (it) st.addItem(lp, it, m.index + 1); }
+          else if (m.action === 'del' && step.count > step.min) {
+            st.removeItem(lp, m.index);
+            if (step.count > 1) st.select(`${m.key}.${Math.max(0, m.index - 1)}`);
+          }
           break;
         }
         case 'key': if (m.key === 'y' || (m.key === 'z' && m.shift)) redo(); else if (m.key === 'z') undo(); break;
@@ -83,6 +190,8 @@ export function Preview() {
   const frameW = contentW + BODY_PAD;
   const scale = Math.min(1, (avail.w - 24) / frameW);
   const frameH = Math.max(200, (avail.h - 8) / scale);
+
+  useEffect(() => { if (ready) post({ type: 'zoom', zoom: scale }); }, [scale, ready]);
 
   // Drag the frame edge to resize
   const startDrag = (e: React.PointerEvent, dir: 1 | -1) => {

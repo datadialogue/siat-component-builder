@@ -158,7 +158,7 @@ export default defineComponent<Props>({
         <a key={i} href={s.url} className={words ? 'sfst-pill sfst-w' : 'sfst-pill'} data-on={pillOn} data-off={pillOff}
           style={{
             display: 'inline-block', margin: '0 .12em', padding: '.32em .8em .3em', verticalAlign: '.18em',
-            border: `2px solid ${pillColor}`, borderRadius: '999px', background: 'transparent', color: pillColor,
+            border: `2px solid ${pillColor}`, borderRadius: t.pill, background: 'transparent', color: pillColor,
             fontFamily: t.font, fontSize: 'max(13px, .42em)', lineHeight: 1.1, fontWeight: 700, fontStretch: '100%',
             letterSpacing: '.02em', textDecoration: 'none', whiteSpace: 'nowrap',
             transition: 'background-color .2s ease, color .2s ease',

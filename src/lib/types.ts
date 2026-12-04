@@ -75,7 +75,9 @@ export interface ImageValue {
 export interface Common {
   theme: string;
   accent: string;          // '' = theme default
+  background: string;      // '' = theme default
   font: 'sfu' | 'arial' | 'serif' | 'system';
+  textSize: 'sm' | 'md' | 'lg' | 'xl';
   radius: 'none' | 'sm' | 'md' | 'lg';
   shadow: 'none' | 'sm' | 'md' | 'lg';
   maxWidth: 'full' | '1200' | '960' | '720';
@@ -147,7 +149,10 @@ export function defineComponent<P extends Record<string, any>>(def: ComponentDef
 export interface Doc {
   component: string;
   props: Record<string, any>;
-  common: Common;
+  /** Local overrides only. Missing keys inherit the global settings (see lib/common.ts). */
+  common: Partial<Common>;
   instanceId: string;
   name: string;
+  /** 2 = `common` holds overrides only. Older docs stored every value and are migrated on load. */
+  v?: number;
 }

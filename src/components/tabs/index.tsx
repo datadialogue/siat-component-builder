@@ -69,7 +69,7 @@ export default defineComponent<Props>({
         off: `color:${t.muted};border-color:transparent;`,
       },
       pills: {
-        base: { padding: '10px 20px', borderRadius: '999px', border: 0 },
+        base: { padding: '10px 20px', borderRadius: t.pill, border: 0 },
         on: `color:${t.accent === '#ffffff' ? t.bg : t.onAccent};background:${t.accent};`,
         off: `color:${t.text};background:transparent;`,
       },

@@ -188,7 +188,7 @@ var fl = null, fimg = null, rr = null;
 if (canHover) {
 fl = document.createElement('div');
 fl.setAttribute('aria-hidden', 'true');
-S.sty(fl, 'position:absolute;left:0;top:0;width:300px;height:225px;margin:0;padding:0;pointer-events:none;opacity:0;z-index:5;overflow:hidden;border-radius:8px;background:#222;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:opacity .2s ease' + (S.rm ? '' : ',transform .12s ease-out') + ';');
+S.sty(fl, 'position:absolute;left:0;top:0;width:300px;height:225px;margin:0;padding:0;pointer-events:none;opacity:0;z-index:5;overflow:hidden;border-radius:' + (parseFloat(root.getAttribute('data-r')) || 0) + 'px;background:#222;box-shadow:0 18px 40px rgba(0,0,0,.28);transition:opacity .2s ease' + (S.rm ? '' : ',transform .12s ease-out') + ';');
 fimg = document.createElement('img');
 fimg.alt = '';
 S.sty(fimg, 'position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;margin:0;padding:0;border:0;object-fit:cover;');

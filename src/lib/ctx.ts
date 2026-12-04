@@ -49,7 +49,8 @@ export function makeCtx(common: Common, id: string, preview: boolean): RenderCtx
       }
       return attrs;
     },
-    edit: (path, kind) => (preview ? { 'data-sfub-path': path, ...(kind ? { 'data-sfub-edit': kind } : {}) } : {}),
+    // Also emitted for export: text sizing reads them, then finalizeForAEM strips them.
+    edit: (path, kind) => ({ 'data-sfub-path': path, ...(kind ? { 'data-sfub-edit': kind } : {}) }),
     item: (listKey, index) => (preview ? { 'data-sfub-item': `${listKey}.${index}` } : {}),
     reveal: () => (animOn ? { 'data-sfub-reveal': '' } : {}),
     hover: () => (hoverOn ? { 'data-sfub-hover': '' } : {}),

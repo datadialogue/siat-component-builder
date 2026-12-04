@@ -5,8 +5,10 @@ import { THEMES } from '../theme/theme';
 export const COMMON_STYLE_FIELDS: Field[] = [
   { key: 'theme', type: 'select', label: 'Theme', options: Object.entries(THEMES).map(([value, t]) => ({ value, label: t.name })) },
   { key: 'accent', type: 'color', label: 'Accent colour', allowAuto: true, help: 'Buttons, highlights and active states. "Auto" uses the theme colour.' },
+  { key: 'background', type: 'color', label: 'Background', allowAuto: true, help: 'Replaces the theme background. Text and accent colours adjust to stay readable.' },
   { key: 'font', type: 'select', label: 'Font', options: [{ value: 'sfu', label: 'SFU' }, { value: 'arial', label: 'Arial' }, { value: 'serif', label: 'Serif' }, { value: 'system', label: 'System' }], help: 'SFU = November, the font used on sfu.ca.' },
-  { key: 'radius', type: 'select', label: 'Corners', options: [{ value: 'none', label: 'Square' }, { value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }] },
+  { key: 'textSize', type: 'select', label: 'Text size', options: [{ value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }, { value: 'xl', label: 'XL' }], help: 'Scales all text. Size single parts (titles, labels…) under Sizes, or with A−/A+ on the preview toolbar.' },
+  { key: 'radius', type: 'select', label: 'Corners', options: [{ value: 'none', label: 'Square' }, { value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }], help: 'sfu.ca uses square corners.' },
   { key: 'shadow', type: 'select', label: 'Shadow', options: [{ value: 'none', label: 'None' }, { value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }] },
   { key: 'maxWidth', type: 'select', label: 'Max width', options: [{ value: 'full', label: 'Full' }, { value: '1200', label: '1200' }, { value: '960', label: '960' }, { value: '720', label: '720' }], help: 'Caps the width and centres the component.' },
   { key: 'spaceY', type: 'select', label: 'Space above/below', options: [{ value: 'none', label: '0' }, { value: 'sm', label: 'S' }, { value: 'md', label: 'M' }, { value: 'lg', label: 'L' }] },

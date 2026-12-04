@@ -118,7 +118,7 @@ export default defineComponent<Props>({
           <div className="sfuc-filters" role="toolbar" aria-label="Filter" style={{ display: 'none', flexWrap: 'wrap', gap: '8px', margin: '0 0 20px 0', padding: 0 }}>
             {['', ...tags].map((tag) => (
               <button key={tag || 'all'} type="button" data-tag={tag} aria-pressed={tag === '' ? 'true' : 'false'}
-                style={sx.buttonReset({ padding: '7px 16px', border: `1px solid ${t.border}`, borderRadius: '999px', fontFamily: t.font, fontSize: '14px', fontWeight: 700, color: t.text, transition: 'background-color .2s ease, color .2s ease' })}>
+                style={sx.buttonReset({ padding: '7px 16px', border: `1px solid ${t.border}`, borderRadius: t.pill, fontFamily: t.font, fontSize: '14px', fontWeight: 700, color: t.text, transition: 'background-color .2s ease, color .2s ease' })}>
                 {tag || 'All'}
               </button>
             ))}

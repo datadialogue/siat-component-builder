@@ -13,12 +13,13 @@ export function ExportDialog() {
   const open = useStore((s) => s.ui.exportOpen);
   const setUi = useStore((s) => s.setUi);
   const doc = useStore((s) => s.doc);
+  const globals = useStore((s) => s.globals);
   const [includeState, setIncludeState] = useState(() => {
     try { return localStorage.getItem(LS_STATE) !== '0'; } catch { return true; }
   });
   const [copied, copy] = useCopy();
 
-  const html = useMemo(() => (open ? renderDoc(doc, { preview: false, includeState }).html : ''), [open, doc, includeState]);
+  const html = useMemo(() => (open ? renderDoc(doc, { preview: false, includeState, globals }).html : ''), [open, doc, includeState, globals]);
   const issues = useMemo(() => (html ? lintForAEM(html) : []), [html]);
   const len = html.length;
   const errors = issues.filter((i) => i.level === 'error').length;

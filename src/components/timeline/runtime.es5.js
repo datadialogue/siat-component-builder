@@ -4,7 +4,7 @@
 S.c['timeline'] = S.c['timeline'] || function (root, S) {
 var g = function (k) { return root.getAttribute('data-' + k) || ''; };
 var centre = g('layout') === 'centre';
-var ac = g('ac'), on = g('on'), mu = g('mu'), hd = g('hd'), bd = g('bd');
+var ac = g('ac'), on = g('on'), mu = g('mu'), hd = g('hd'), bd = g('bd'), pill = g('pill') || '0';
 var nav = root.querySelector('.sftl-nav');
 var navin = root.querySelector('.sftl-navin');
 var list = root.querySelector('.sftl-list');
@@ -19,7 +19,7 @@ var WIDE_NAV = 'flex:1 1 160px;max-width:220px;';
 var WIDE_IN = 'position:sticky;';
 var WIDE_LIST = 'flex-direction:column;overflow-x:visible;gap:0;padding:0;border-left:2px solid ' + bd + ';';
 var LINK_WIDE = 'display:block;white-space:normal;margin:0 0 0 -2px;padding:8px 0 8px 14px;border:0;border-left:3px solid transparent;border-radius:0;background:transparent;';
-var LINK_CHIP = 'display:inline-block;white-space:nowrap;margin:0;padding:6px 14px;border:1px solid ' + bd + ';border-radius:999px;';
+var LINK_CHIP = 'display:inline-block;white-space:nowrap;margin:0;padding:6px 14px;border:1px solid ' + bd + ';border-radius:' + pill + ';';
 function paintLinks() {
 links.forEach(function (a) {
 var is = +a.getAttribute('data-g') === active;

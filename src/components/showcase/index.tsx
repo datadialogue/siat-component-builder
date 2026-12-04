@@ -168,7 +168,7 @@ export default defineComponent<Props>({
     });
     const chip: CSSProperties = sx.buttonReset({
       display: 'inline-flex', flex: '0 0 auto', whiteSpace: 'nowrap', alignItems: 'center', gap: '6px', fontFamily: t.font, fontSize: '14px', lineHeight: 1.2, fontWeight: 600,
-      padding: '7px 13px', borderRadius: '999px', border: `1px solid ${line}`, color: t.text,
+      padding: '7px 13px', borderRadius: t.pill, border: `1px solid ${line}`, color: t.text,
       transition: 'background-color .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease',
     });
     const roundBtn: CSSProperties = sx.buttonReset({
@@ -346,7 +346,7 @@ export default defineComponent<Props>({
       <div {...ctx.root('showcase', { padding: t.bg === 'transparent' ? 0 : '32px', position: 'relative' })}
         data-layout={p.layout} data-featured={String(Math.max(0, p.featured | 0))} data-recent={String(Math.max(1, p.recent | 0))}
         data-ymode={p.yearFilter} data-fx={fx} data-anim={p.animate ? '1' : '0'} data-gap={String(gap)}
-        data-tab-on={tabOn} data-tab-off={tabOff} data-chip-on={chipOn} data-chip-off={chipOff}>
+        data-tab-on={tabOn} data-tab-off={tabOff} data-chip-on={chipOn} data-chip-off={chipOff} data-r={String(t.radius)}>
         <div {...ctx.reveal()} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '12px 24px', margin: '0 0 20px 0', padding: 0 }}>
           <div style={{ flex: '1 1 360px', minWidth: 0, margin: 0, padding: 0 }}>
             {p.eyebrow && <div {...ctx.edit('eyebrow', 'text')} style={sx.eyebrow({ margin: '0 0 8px 0' })}>{p.eyebrow}</div>}

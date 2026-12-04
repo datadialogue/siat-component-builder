@@ -27,19 +27,24 @@ Read `docs/ADDING_A_COMPONENT.md` first. In short, components live in `src/compo
 | Path | What it does |
 |---|---|
 | `src/lib/types.ts` | Field schema, `ComponentDef`, `RenderCtx`, `Doc` |
-| `src/lib/ctx.ts`, `src/lib/sx.ts`, `src/lib/rich.ts`, `src/theme/theme.ts` | Render context, CLF4-proof style helpers, rich-text styler, SFU palette and themes |
+| `src/lib/ctx.ts`, `src/lib/sx.ts`, `src/lib/rich.ts`, `src/theme/theme.ts` | Render context, CLF4-proof style helpers, rich-text styler, SFU and SIAT palette (`PALETTE`, ramps), themes, background-derived tokens |
+| `src/lib/common.ts` | Shared settings resolution: SFU defaults → global settings → component `commonDefaults` → the doc's local overrides. `doc.common` holds overrides only (`v: 2`); v1 docs are migrated on load |
+| `src/lib/fieldPath.ts` | Maps a selected path (e.g. `rows.0.cards.2.title`) to its list items and field. Used by the inspector's item view and the preview toolbar |
 | `src/export/render.ts` | `renderDoc` → `renderToStaticMarkup` → `finalizeForAEM` → append runtime script → header and state comment |
+| `src/export/sizes.ts` | Per-part text sizes (`props._sizes`, keyed like `cards/title`) and the shared Text size, applied to the markup before builder attributes are stripped. `ctx.edit` attributes are therefore emitted in export renders too |
 | `src/export/lint.ts` | AEM checks shown in the Export dialog |
 | `src/export/state.ts` | lz-string state comment, so exported snippets can be re-imported |
 | `src/runtime/*.es5.js` | Shared runtime (`base`, `reveal`, `hover`). Only the modules a snippet uses are included |
 | `src/store.ts` | zustand + zundo (undo/redo), per-component drafts, localStorage autosave, saved library |
-| `src/editor/*` | UI: `Library`, `Preview` (iframe + `preview/bridge.js` for click-select, inline edit, drag-reorder, image drop), `inspector/*` (generated fields, dnd-kit lists, Tiptap rich text), `ExportDialog`, `ImportDialog`, `SavedMenu` |
+| `src/editor/*` | UI: `Library`, `Preview` (iframe + `preview/bridge.js` for click-select, the floating item toolbar, click-again inline edit, drag-reorder, image drop), `inspector/*` (generated fields, the selected item on its own, dnd-kit lists, Tiptap rich text, `ColorPicker`), `GlobalSettings`, `ExportDialog`, `ImportDialog`, `SavedMenu` |
 
 The **Ideas** page (`#ideas`, `src/ideas/`) shows findings from Webby school winners. Each one has screenshots in `public/ideas/` and live examples that come from `src/ideas/examples/<component>.ts`. "Photos" mode fills the examples with sfu.ca/siat images (`src/ideas/siat.ts`) and sample text. `tests/ideas.test.ts` checks that every example renders AEM-clean in both modes.
 
-The **Mockup** page (`#mockup`, `src/mockup/`) has two pages. **Homepage** rebuilds the SIAT homepage from real sfu.ca/siat content in `homepage.ts`. **Showcase** shows the Project Showcase component in every layout (`showcase.ts`). Each page is one HTML component per section, and each section can be copied on its own. `tests/mockup.test.ts` checks that each section is a single lint-clean snippet.
+The **Mockup** view (`#mockup`) is the **page builder** (`src/page/`). A page is a stack of sections, and each section is one component doc and one AEM HTML component. In page mode the store loads the active section into `doc`, and `syncSection` in `store.ts` writes every `doc` change back into `page.sections` in the same state change, so the inspector, preview toolbar and undo work unchanged. The preview iframe renders every section (`Preview page`, bridge `renderSections`) and re-renders only those that changed. Bridge messages carry the `section` id; a message from another section activates it first. The bridge also draws the section bar, the "+" inserter and the drop line, and accepts drags from the Add panel (`application/x-sfub-add`). **Switch component** (`page/switch.ts`) carries content between components by field role (heading, intro, item title/text/image/link), with no per-component code. Templates (`page/templates.ts`) come from `src/mockup/homepage.ts` (the real sfu.ca/siat homepage) and `showcase.ts`. Pages are saved in localStorage (`sfub:pages:v1`). Tests: `tests/page.test.ts` and `tests/mockup.test.ts`.
 
 The **Project Showcase** component (`src/components/showcase/`) builds its year and topic filters from the projects' own `term` and `topic` fields. With JS, it opens on random picks from the most recent years, spread across topics. Its default content is real projects from sfu.ca/siat/showcase (`projects.ts`). `tests/showcase.test.ts` runs the runtime in jsdom.
+
+**Global settings** (`store.globals`, saved in localStorage) apply to every component. Renders take `opts.globals`; the export state comment records them, so a re-imported snippet keeps its look (`pinExportedGlobals`). sfu.ca uses square corners, so `DEFAULT_COMMON.radius` is `'none'`.
 
 In dev, `window.__sfub` is the store (useful for browser automation).
 

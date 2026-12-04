@@ -45,7 +45,7 @@ SFU's AEM "HTML component" and the CLF4 site CSS impose these rules. The contrac
 | `ctx.theme` | Resolved colours and tokens: `accent`, `onAccent`, `text`, `heading`, `muted`, `surface`, `surfaceAlt`, `border`, `radius`, `shadow`, `font`, `dark` |
 | `ctx.sx` | CLF4-proof style builders (see `src/lib/sx.ts`) |
 | `ctx.root(name, style)` | Attributes for the outer element |
-| `ctx.edit(path, kind)` | Makes an element clickable in the preview. `kind: 'text'` adds double-click inline editing; `'image'` accepts dropped files; `'rich'` focuses the rich-text editor |
+| `ctx.edit(path, kind)` | Makes an element clickable in the preview. `kind: 'text'` adds inline editing (click again or double-click); `'image'` accepts dropped files; `'rich'` focuses the rich-text editor |
 | `ctx.item(listKey, i)` | Makes a list item draggable in the preview |
 | `ctx.reveal()` | Opts the element into the shared scroll entrance animation |
 | `ctx.hover()` | Opts the element into the shared hover effect (lift, zoom or glow) |
@@ -63,7 +63,11 @@ Field options:
 - `help` adds a short "?" popover. Keep it to one or two sentences.
 - `showIf(parent)` hides the field when it doesn't apply.
 
-The shared Theme and Animation settings are added for every component automatically (`src/lib/commonFields.ts`). Don't re-implement them.
+The shared Theme and Animation settings are added for every component automatically (`src/lib/commonFields.ts`). Don't re-implement them. They resolve as SFU defaults, then the global settings, then the component's `commonDefaults`, then the doc's local overrides (`src/lib/common.ts`). So only use `commonDefaults` when the component truly needs a different look (for example, a full-bleed hero with square corners); otherwise let the globals apply.
+
+Sizes: every element marked with `ctx.edit(path, 'text' | 'rich')` gets a size slider (Style tab → Sizes) and A−/A+ on the preview toolbar for free. They work by scaling its font sizes at render time (`src/export/sizes.ts`), so give text px font sizes through `sx` and mark visible text with `ctx.edit`. For chips, pills and tags use `borderRadius: t.pill` rather than `999px`, so they follow the Corners setting (square under SFU).
+
+Colours: use `ctx.theme` tokens rather than hex values, so themes, the Background override and global accents all work. If a component needs its own named colours, take them from `SFU`/`SIAT` in `src/theme/theme.ts` (see `color-blocks`). `PALETTE` is what the colour pickers offer.
 
 **Presets** are named style variants. They should change look, not content.
 

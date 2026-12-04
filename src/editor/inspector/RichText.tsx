@@ -9,7 +9,7 @@ import {
   Bold, Italic, Underline, Link2, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight,
   Palette, RemoveFormatting, Unlink,
 } from 'lucide-react';
-import { SWATCHES } from '../../theme/theme';
+import { PaletteGrid } from './ColorPicker';
 import { cx, inputCls, Tip } from '../ui';
 
 export function RichText({ value, onChange, autoFocus }: { value: string; onChange: (html: string) => void; autoFocus?: boolean }) {
@@ -137,12 +137,10 @@ function ColorButton({ editor, color }: { editor: Editor; color: string }) {
         </Popover.Trigger>
       </Tip>
       <Popover.Portal>
-        <Popover.Content sideOffset={6} className="z-50 grid grid-cols-5 gap-1.5 rounded-lg border border-zinc-200 bg-white p-2 shadow-xl">
-          <button type="button" title="Default" onClick={() => editor.chain().focus().unsetColor().run()} className="size-6 rounded border border-zinc-300 bg-[linear-gradient(135deg,#fff_45%,#cc0633_45%,#cc0633_55%,#fff_55%)]" />
-          {SWATCHES.map((sw) => (
-            <button key={sw.value} type="button" title={sw.name} onClick={() => editor.chain().focus().setColor(sw.value).run()}
-              className={cx('size-6 rounded border border-zinc-200', color === sw.value && 'ring-2 ring-sky-500 ring-offset-1')} style={{ background: sw.value }} />
-          ))}
+        <Popover.Content sideOffset={6} collisionPadding={12} className="z-50 rounded-lg border border-zinc-200 bg-white p-3 shadow-xl">
+          <PaletteGrid value={color} autoLabel="Default"
+            onAuto={() => editor.chain().focus().unsetColor().run()}
+            onPick={(c) => editor.chain().focus().setColor(c).run()} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
