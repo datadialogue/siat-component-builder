@@ -82,7 +82,7 @@ export function Inspector() {
         <IconButton label="Reset to defaults" onClick={() => { if (confirm('Reset this component to its defaults?')) resetDoc(); }}><RotateCcw className="size-4" /></IconButton>
       </div>
 
-      <div role="tablist" aria-label="Inspector sections" className="flex gap-1 border-b border-zinc-200 px-3 pt-2">
+      <div data-tour="inspector-tabs" role="tablist" aria-label="Inspector sections" className="flex gap-1 border-b border-zinc-200 px-3 pt-2">
         {TABS.map((t) => {
           const I = t.icon;
           return (

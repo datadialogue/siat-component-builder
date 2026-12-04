@@ -4,7 +4,6 @@ import {
   Undo2,
   Redo2,
   FolderOpen,
-  Code2,
   LayoutGrid,
   SlidersHorizontal,
   X,
@@ -14,8 +13,8 @@ import {
   Globe,
   MousePointerClick,
   Plus,
-  Save,
   AlertCircle,
+  HelpCircle,
 } from 'lucide-react';
 import { Ideas } from '../ideas/Ideas';
 import { PagePanel } from '../page/PagePanel';
@@ -34,9 +33,10 @@ import { GlobalSettings } from './GlobalSettings';
 import { AuthMenu } from './AuthMenu';
 import { TeamDialog } from './TeamDialog';
 import { SaveDialog } from './SaveDialog';
-import { cx, IconButton } from './ui';
+import { Walkthrough, type TourView } from './Walkthrough';
+import { cx, IconButton, Tip } from './ui';
 
-type View = 'build' | 'ideas' | 'mockup';
+type View = TourView;
 /** "#ideas" and "#mockup" show those pages; anything else is the builder. */
 function useHashView(): View {
   const read = (): View => (window.location.hash === '#ideas' ? 'ideas' : window.location.hash === '#mockup' ? 'mockup' : 'build');
@@ -62,13 +62,12 @@ export function App() {
   const canRedo = useZustand(useStore.temporal, (s) => s.futureStates.length > 0);
 
   const initCloud = useCloudStore((s) => s.init);
-  const activeComponentId = useCloudStore((s) => s.activeComponentId);
-  const dirty = useCloudStore((s) => s.dirty);
-  const saving = useCloudStore((s) => s.saving);
   const cloudError = useCloudStore((s) => s.error);
   const clearError = useCloudStore((s) => s.clearError);
   const announcement = useCloudStore((s) => s.announcement);
   const setSaveDialogOpen = useCloudStore((s) => s.setSaveDialogOpen);
+
+  const [tourOpen, setTourOpen] = useState(false);
 
   const view = useHashView();
   const pageView = view === 'mockup';
@@ -133,8 +132,8 @@ export function App() {
             <span className="flex size-7 items-center justify-center rounded-md bg-[#cc0633] text-[11px] font-black tracking-tight text-white" aria-hidden="true">SIAT</span>
             <h1 className="hidden text-sm font-semibold text-zinc-900 xl:block">Component Builder</h1>
           </div>
-          <nav className="ml-1 flex rounded-lg bg-zinc-100 p-0.5" aria-label="Workspace view">
-            {([['build', 'Build', Wrench], ['ideas', 'Ideas', Lightbulb], ['mockup', 'Mockup', LayoutTemplate]] as const).map(([v, label, I]) => (
+          <nav data-tour="header-views" className="ml-1 flex rounded-lg bg-zinc-100 p-0.5" aria-label="Editor mode">
+            {([['build', 'Build', Wrench], ['mockup', 'Mockup', LayoutTemplate]] as const).map(([v, label, I]) => (
               <a
                 key={v}
                 href={v === 'build' ? '#' : `#${v}`}
@@ -157,10 +156,11 @@ export function App() {
                 value={pageView ? pageName : name}
                 onChange={(e) => (pageView ? renamePage(e.target.value) : setValue('name', e.target.value))}
                 aria-label={pageView ? 'Page name' : 'Component instance name'}
-                className="hidden w-36 min-w-0 rounded-md border border-transparent px-2 py-1 text-sm text-zinc-700 hover:border-zinc-200 focus:border-sky-500 focus:outline-none md:block lg:w-48"
+                className="hidden w-36 min-w-0 rounded-md border border-transparent px-2 py-1 text-sm text-zinc-700 hover:border-zinc-200 focus:border-sky-500 focus:outline-none md:block lg:w-52"
               />
             </>
           )}
+
           <div className="ml-auto flex items-center gap-1">
             <IconButton label="Global settings" active={globalsOpen} onClick={() => setUi({ globalsOpen: !globalsOpen })}>
               <Globe className="size-4" aria-hidden="true" />
@@ -172,34 +172,46 @@ export function App() {
                 <SavedMenu />
                 <IconButton label="Open exported snippet" onClick={() => setUi({ importOpen: true })}><FolderOpen className="size-4" aria-hidden="true" /></IconButton>
                 <IconButton label="Edit inspector" className="md:hidden" onClick={() => setUi({ panel: panel === 'inspector' ? null : 'inspector' })}><SlidersHorizontal className="size-4" aria-hidden="true" /></IconButton>
-                {!pageView && (
-                  <button
-                    type="button"
-                    onClick={() => setSaveDialogOpen(true)}
-                    disabled={saving}
-                    aria-label={activeComponentId ? (dirty ? 'Save updates (unsaved changes)' : 'Saved component details') : 'Save component instance'}
-                    className={cx(
-                      'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
-                      dirty
-                        ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
-                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50',
-                    )}
-                  >
-                    <Save className="size-3.5" aria-hidden="true" />
-                    <span className="hidden sm:inline">{saving ? 'Saving…' : activeComponentId ? (dirty ? 'Save*' : 'Saved') : 'Save'}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setUi(pageView ? { pageExportOpen: true } : { exportOpen: true })}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#cc0633] px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-[#a6192e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-                >
-                  <Code2 className="size-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{pageView ? 'Export' : 'Export / Push'}</span>
-                </button>
               </>
             )}
-            <AuthMenu />
+
+            <span className="mx-0.5 hidden h-5 w-px bg-zinc-200 sm:block" aria-hidden="true" />
+
+            <div data-tour="header-right" className="flex items-center gap-1">
+              <Tip label="Design ideas & Webby patterns">
+                <a
+                  href="#ideas"
+                  aria-current={view === 'ideas' ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.location.hash = view === 'ideas' ? '' : 'ideas';
+                  }}
+                  className={cx(
+                    'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-sky-600',
+                    view === 'ideas'
+                      ? 'bg-[#cc0633]/10 text-[#a6192e]'
+                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900',
+                  )}
+                >
+                  <Lightbulb className="size-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Ideas</span>
+                </a>
+              </Tip>
+
+              <Tip label="Guided walkthrough for this page">
+                <button
+                  type="button"
+                  onClick={() => setTourOpen(true)}
+                  aria-label="Help: guided walkthrough"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-sky-600"
+                >
+                  <HelpCircle className="size-4" aria-hidden="true" />
+                  <span className="hidden md:inline">Help</span>
+                </button>
+              </Tip>
+
+              <AuthMenu />
+            </div>
           </div>
         </header>
 
@@ -219,6 +231,7 @@ export function App() {
           <div className="relative flex min-h-0 flex-1">
             {/* Library: sidebar on large screens, drawer otherwise */}
             <aside
+              data-tour="library"
               aria-label={pageView ? 'Page sections' : 'Component library'}
               className={cx(
                 'z-30 w-72 shrink-0 border-r border-zinc-200 bg-zinc-50 transition-transform duration-200 lg:static lg:translate-x-0',
@@ -266,6 +279,7 @@ export function App() {
       <PageExport />
       <SaveDialog />
       <TeamDialog />
+      <Walkthrough open={tourOpen} view={view} onClose={() => setTourOpen(false)} />
     </Tooltip.Provider>
   );
 }

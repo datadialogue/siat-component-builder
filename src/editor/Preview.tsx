@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Monitor, PanelLeft, Tablet, Smartphone, Play, AlertCircle } from 'lucide-react';
+import { Monitor, PanelLeft, Tablet, Smartphone, Play, AlertCircle, Save, Code2 } from 'lucide-react';
 import { useStore, VIEWPORTS, undo, redo } from '../store';
+import { useCloudStore } from '../cloudStore';
 import { renderDoc } from '../export/render';
 import { getIn } from '../lib/path';
 import { effectiveCommon } from '../lib/common';
@@ -54,6 +55,10 @@ export function Preview({ page = false }: { page?: boolean }) {
   const [avail, setAvail] = useState({ w: 800, h: 600 });
 
   const globals = useStore((s) => s.globals);
+  const activeComponentId = useCloudStore((s) => s.activeComponentId);
+  const dirty = useCloudStore((s) => s.dirty);
+  const saving = useCloudStore((s) => s.saving);
+  const setSaveDialogOpen = useCloudStore((s) => s.setSaveDialogOpen);
   const result = useMemo(() => (page ? { html: '' } : renderDoc(doc, { preview: true, globals })), [doc, globals, page]);
   const sections = useMemo(() => (pageData?.sections ?? []).map((d) => {
     const r = renderSection(d, globals, true);
@@ -214,37 +219,73 @@ export function Preview({ page = false }: { page?: boolean }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-zinc-100">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-zinc-200 bg-white px-3 py-1.5">
-        <div className="flex items-center gap-0.5">
-          {VIEWPORTS.map((v) => {
-            const I = ICONS[v.id];
-            return (
-              <IconButton key={v.id} label={`${v.label} · ${v.width}px`} active={ui.viewport === v.id} onClick={() => setUi({ viewport: v.id })}>
-                <I className="size-4" />
-              </IconButton>
-            );
-          })}
+      <div data-tour="preview-controls" className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-zinc-200 bg-white px-3 py-1.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <div className="flex items-center gap-0.5">
+            {VIEWPORTS.map((v) => {
+              const I = ICONS[v.id];
+              return (
+                <IconButton key={v.id} label={`${v.label} · ${v.width}px`} active={ui.viewport === v.id} onClick={() => setUi({ viewport: v.id })}>
+                  <I className="size-4" aria-hidden="true" />
+                </IconButton>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-1 text-xs text-zinc-500 tabular-nums">
+            <input aria-label="Preview width" type="number" min={300} max={1820} value={contentW}
+              onChange={(e) => setUi({ viewport: 'custom', customWidth: Math.max(300, Math.min(1820, Number(e.target.value) || 300)) })}
+              className="w-14 rounded border border-transparent bg-transparent px-1 py-0.5 text-right hover:border-zinc-200 focus:border-sky-500 focus:outline-none" />
+            px{scale < 0.999 && <span className="ml-1 rounded bg-zinc-100 px-1 text-[10px]">{Math.round(scale * 100)}%</span>}
+            <Help side="bottom">Width of the space the component sits in. Drag the frame&apos;s edges to try any width.</Help>
+          </div>
         </div>
-        <div className="flex items-center gap-1 text-xs text-zinc-500 tabular-nums">
-          <input aria-label="Preview width" type="number" min={300} max={1820} value={contentW}
-            onChange={(e) => setUi({ viewport: 'custom', customWidth: Math.max(300, Math.min(1820, Number(e.target.value) || 300)) })}
-            className="w-14 rounded border border-transparent bg-transparent px-1 py-0.5 text-right hover:border-zinc-200 focus:border-sky-500 focus:outline-none" />
-          px{scale < 0.999 && <span className="ml-1 rounded bg-zinc-100 px-1 text-[10px]">{Math.round(scale * 100)}%</span>}
-          <Help side="bottom">Width of the space the component sits in. Drag the frame's edges to try any width.</Help>
-        </div>
-        <div className="ml-auto flex items-center gap-3">
+
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Tip label="Replay animations">
-            <button type="button" onClick={() => useStore.getState().replay()} className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100"><Play className="size-3.5" /><span className="hidden sm:inline">Replay</span></button>
+            <button type="button" onClick={() => useStore.getState().replay()} className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100">
+              <Play className="size-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Replay</span>
+            </button>
           </Tip>
-          <label className="flex items-center gap-2 text-xs font-medium text-zinc-600">
+          <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-600">
             <Switch checked={ui.liveCss} onChange={(v) => setUi({ liveCss: v })} />
-            <span className="hidden sm:inline">Live SFU CSS</span><span className="sm:hidden">SFU</span>
-            <Help side="bottom">On: loads sfu.ca's real stylesheet (needs internet). Off: a built-in copy of the rules that affect pasted HTML.</Help>
+            <span className="hidden xl:inline">Live SFU CSS</span><span className="xl:hidden">SFU CSS</span>
+            <Help side="bottom">On: loads sfu.ca&apos;s real stylesheet (needs internet). Off: a built-in copy of the rules that affect pasted HTML.</Help>
           </label>
+
+          <span className="hidden h-4 w-px bg-zinc-200 sm:block" aria-hidden="true" />
+
+          <div data-tour="preview-actions" className="flex items-center gap-1.5">
+            {!page && (
+              <button
+                type="button"
+                onClick={() => setSaveDialogOpen(true)}
+                disabled={saving}
+                aria-label={activeComponentId ? (dirty ? 'Save updates (unsaved changes)' : 'Saved component details') : 'Save component instance'}
+                className={cx(
+                  'inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600',
+                  dirty
+                    ? 'border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+                    : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50',
+                )}
+              >
+                <Save className="size-3.5" aria-hidden="true" />
+                <span>{saving ? 'Saving…' : activeComponentId ? (dirty ? 'Save*' : 'Saved') : 'Save'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setUi(page ? { pageExportOpen: true } : { exportOpen: true })}
+              className="inline-flex h-7 items-center gap-1.5 rounded-md bg-[#cc0633] px-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#a6192e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            >
+              <Code2 className="size-3.5" aria-hidden="true" />
+              <span>{page ? 'Export' : 'Export / Push'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div ref={box} className="relative min-h-0 flex-1 overflow-hidden">
+      <div ref={box} data-tour="preview-canvas" className="relative min-h-0 flex-1 overflow-hidden">
         {result.error && (
           <div className="absolute inset-x-4 top-4 z-10 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700 shadow">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />{result.error}

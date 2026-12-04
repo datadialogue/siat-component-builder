@@ -27,7 +27,7 @@ export function Ideas() {
 
   return (
     <div className="h-full overflow-y-auto bg-zinc-50" id="ideas-scroll">
-      <div className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur">
+      <div data-tour="ideas-bar" className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-1.5">
             <h1 className="text-sm font-semibold text-zinc-900">Ideas</h1>
@@ -41,7 +41,7 @@ export function Ideas() {
               </button>
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div data-tour="ideas-mode" className="ml-auto flex items-center gap-1.5">
             <div className="w-56">
               <Segmented<Mode> value={mode} onChange={setMode} options={[
                 { value: 'photos', label: <span className="inline-flex items-center gap-1"><ImageIcon className="size-3.5" />Photos</span>, title: 'SIAT photos and sample text' },
