@@ -141,7 +141,7 @@ export default defineComponent<Props>({
             const link = !!c.url;
             const Tag = link ? 'a' : 'div';
             return (
-              <Tag key={c._id ?? i} className="sfuhr-tile" {...(link ? { href: c.url } : {})} {...ctx.item('tiles', i)} {...ctx.reveal()} {...ctx.hover()}
+              <Tag key={c._id ?? i} className="sfuhr-tile" {...(link ? { href: c.url } : { tabIndex: 0 })} {...ctx.item('tiles', i)} {...ctx.reveal()} {...ctx.hover()}
                 style={{
                   position: 'relative', display: 'block', overflow: 'hidden', margin: 0, padding: 0, boxSizing: 'border-box', minWidth: 0,
                   borderRadius: gap ? `${t.radius}px` : 0, boxShadow: gap && t.shadow !== 'none' ? t.shadow : 'none',

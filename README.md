@@ -16,7 +16,21 @@ Build interactive components for the SIAT website, then paste them into SFU's AE
 4. **Check** each size with the toolbar icons (Full, Column, Tablet, Phone) or drag the frame edges. Turn on **Live SFU CSS** to see it with sfu.ca's real stylesheet.
 5. **Export:** copy the HTML. In AEM, add an **HTML** component, click Edit, paste and save.
 6. **Images:** upload them to AEM Assets and paste their `/content/dam/…` path into the image field. Dropped files only show in the preview, and Export will warn you.
-7. **Edit later:** keep "Include edit data" on when you export. Then **Open** (folder icon) and paste the snippet back in. **Saved** (bookmark icon) keeps named versions in this browser.
+7. **Save, reuse & push updates:**
+   - Sign in with **Google** to store unlimited named instances of any base component in **Cloud Firestore** (for example, multiple Hero banners or Card Grids used on different pages), organized in your **Personal** workspace or **Teams** you create.
+   - Track where each instance is used, tag it, view/restore **version history**, and duplicate instances to reuse layouts with different data.
+   - **Export / Push:** copy self-contained **AEM HTML** or push a **Live Embed** so future clicks on **Push new content** update your SFU page automatically.
+8. **Accessibility & ARIA:** use the **A11y** tab in the inspector to set a custom region `aria-label` and run live WCAG 2.1 AA / ARIA checks (alt text, generic links, heading order, contrast, ARIA references, and pause controls).
+
+## Deploy to Google Cloud & Firebase
+
+Run the automated setup wizard (requires a Google / Firebase account):
+
+```bash
+npm run firebase:setup
+```
+
+See [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) for the full automated setup, GitHub Actions CI/CD workflow (`.github/workflows/firebase-deploy.yml`), and local Firebase Emulator instructions.
 
 ## Mockup: build a page
 

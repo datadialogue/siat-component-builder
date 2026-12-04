@@ -46,10 +46,17 @@ pauseBtn.addEventListener('click', function () {
 paused = !paused;
 var label = pauseBtn.getAttribute(paused ? 'data-play' : 'data-pause');
 pauseBtn.setAttribute('aria-label', label);
+pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
 pauseBtn.textContent = label;
 tick();
 });
 }
+root.addEventListener('keydown', function (e) {
+if (e.key === 'ArrowRight') { show(cur + 1); tick(); }
+else if (e.key === 'ArrowLeft') { show(cur - 1); tick(); }
+else if (e.key === 'Home') { e.preventDefault(); show(0); tick(); }
+else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); tick(); }
+});
 root.addEventListener('mouseenter', function () { hover = true; tick(); });
 root.addEventListener('mouseleave', function () { hover = false; tick(); });
 root.addEventListener('focusin', function () { focus = true; tick(); });

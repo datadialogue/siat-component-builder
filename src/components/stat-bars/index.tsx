@@ -86,16 +86,16 @@ export default defineComponent<Props>({
     );
 
     const bars = (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', margin: 0, padding: 0 }}>
+      <div role="list" style={{ display: 'flex', flexDirection: 'column', gap: '28px', margin: 0, padding: 0 }}>
         {p.items.map((it, i) => {
           const v = clamp(it.value);
           return (
-            <div key={it._id ?? i} className="sfusb-item" data-v={String(v)} {...ctx.item('items', i)} {...ctx.reveal()} style={{ margin: 0, padding: 0 }}>
+            <div key={it._id ?? i} role="listitem" className="sfusb-item" data-v={String(v)} {...ctx.item('items', i)} {...ctx.reveal()} style={{ margin: 0, padding: 0 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: '14px', rowGap: '4px', margin: '0 0 10px 0', padding: 0 }}>
                 {num(it, i, thick ? 44 : 36)}
                 <span {...ctx.edit(`items.${i}.label`, 'text')} style={sx.text({ flex: '1 1 200px', fontSize: '17px', lineHeight: 1.4, color: t.text })}>{it.label}</span>
               </div>
-              <div role="presentation" style={{ height: thick ? '14px' : '6px', margin: 0, padding: 0, background: track, borderRadius: `${Math.min(t.radiusSm, 7)}px`, overflow: 'hidden' }}>
+              <div aria-hidden="true" style={{ height: thick ? '14px' : '6px', margin: 0, padding: 0, background: track, borderRadius: `${Math.min(t.radiusSm, 7)}px`, overflow: 'hidden' }}>
                 <div className="sfusb-fill" style={{ width: `${v}%`, height: '100%', margin: 0, padding: 0, background: numColor, borderRadius: `${Math.min(t.radiusSm, 7)}px` }} />
               </div>
               {it.note && <div {...ctx.edit(`items.${i}.note`, 'text')} style={sx.small({ margin: '8px 0 0 0' })}>{it.note}</div>}
@@ -107,7 +107,7 @@ export default defineComponent<Props>({
 
     const ringW = thick ? 16 : 10;
     const ringGrid = (
-      <div style={sx.grid(Number(p.columns) || 3, 170, 28)}>
+      <div role="list" style={sx.grid(Number(p.columns) || 3, 170, 28)}>
         {p.items.map((it, i) => {
           const v = clamp(it.value);
           const mask = `radial-gradient(farthest-side, transparent calc(100% - ${ringW}px), #000 calc(100% - ${ringW - 1}px))`;
@@ -117,10 +117,10 @@ export default defineComponent<Props>({
             WebkitMask: mask, mask,
           } as CSSProperties;
           return (
-            <div key={it._id ?? i} className="sfusb-item" data-v={String(v)} {...ctx.item('items', i)} {...ctx.reveal()} {...ctx.hover()}
+            <div key={it._id ?? i} role="listitem" className="sfusb-item" data-v={String(v)} {...ctx.item('items', i)} {...ctx.reveal()} {...ctx.hover()}
               style={{ margin: 0, padding: '4px', boxSizing: 'border-box', textAlign: 'center' }}>
               <div style={{ position: 'relative', width: '140px', height: '140px', margin: '0 auto 16px auto', padding: 0 }}>
-                <div className="sfusb-fill" data-c={numColor} data-t={track} style={ring} />
+                <div className="sfusb-fill" aria-hidden="true" data-c={numColor} data-t={track} style={ring} />
                 <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', margin: 0, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {num(it, i, 36)}
                 </div>

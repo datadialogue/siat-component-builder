@@ -106,9 +106,10 @@ export default defineComponent<Props>({
     );
 
     const slide = (q: Q, i: number) => {
+      const slideAria = multi ? { role: 'group', 'aria-roledescription': 'slide', 'aria-label': `Quote ${i + 1} of ${p.quotes.length}` } : {};
       if (bg) {
         return (
-          <figure key={q._id ?? i} className="sfqb-s" {...ctx.item('quotes', i)} {...ctx.reveal()}
+          <figure key={q._id ?? i} className="sfqb-s" {...slideAria} {...ctx.item('quotes', i)} {...ctx.reveal()}
             style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', minHeight: '440px', margin: 0, padding: 0, overflow: 'hidden', background: '#1a1a1a', borderRadius: `${t.radius}px` }}>
             {q.image.src && <img src={q.image.src} alt={q.image.alt} loading="lazy" {...ctx.edit(`quotes.${i}.image`, 'image')} style={sx.imgFill('cover', q.image.pos)} />}
             <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', margin: 0, background: 'linear-gradient(to right, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.15) 100%)' }} />
@@ -117,7 +118,7 @@ export default defineComponent<Props>({
         );
       }
       return (
-        <figure key={q._id ?? i} className="sfqb-s" {...ctx.item('quotes', i)} {...ctx.reveal()}
+        <figure key={q._id ?? i} className="sfqb-s" {...slideAria} {...ctx.item('quotes', i)} {...ctx.reveal()}
           style={{ display: 'flex', flexWrap: 'wrap', flexDirection: p.layout === 'right' ? 'row-reverse' : 'row', alignItems: 'center', gap: 'clamp(24px, 4vw, 56px)', margin: 0, padding: 0 }}>
           {side && (
             <div style={{ flex: '0 1 340px', minWidth: '200px', maxWidth: '100%', margin: 0, padding: 0, borderRadius: `${t.radius}px`, overflow: 'hidden', boxShadow: t.shadow }}>
@@ -140,22 +141,22 @@ export default defineComponent<Props>({
 
     return (
       <div {...ctx.root('quote-block', { padding: padded ? 'clamp(24px, 4vw, 48px)' : 0, borderRadius: padded ? `${t.radius}px` : 0 })}
-        {...(multi ? { 'data-auto': p.autoplay ? String(p.interval) : '0', 'data-on': dotOn, 'data-off': dotOff } : {})}>
+        {...(multi ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': ctx.common.ariaLabel?.trim() || 'Quotes', 'data-auto': p.autoplay ? String(p.interval) : '0', 'data-on': dotOn, 'data-off': dotOff } : {})}>
         <div className="sfqb-t" style={{ display: 'flex', flexDirection: 'column', gap: '40px', margin: 0, padding: 0 }}>
           {p.quotes.map(slide)}
         </div>
         {multi && (
-          <div className="sfqb-c" style={{ display: 'none', alignItems: 'center', gap: '16px', margin: '24px 0 0 0', padding: 0, flexWrap: 'wrap' }}>
+          <div className="sfqb-c" role="group" aria-label="Quote controls" style={{ display: 'none', alignItems: 'center', gap: '16px', margin: '24px 0 0 0', padding: 0, flexWrap: 'wrap' }}>
             <button type="button" className="sfqb-prev" aria-label="Previous quote" style={btn}>&larr;</button>
             <button type="button" className="sfqb-next" aria-label="Next quote" style={btn}>&rarr;</button>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', margin: '0 0 0 4px', padding: 0 }}>
               {p.quotes.map((q, i) => (
-                <button key={q._id ?? i} type="button" className="sfqb-dot" aria-label={`Quote ${i + 1}`}
+                <button key={q._id ?? i} type="button" className="sfqb-dot" aria-label={`Quote ${i + 1} of ${p.quotes.length}`}
                   style={sx.buttonReset({ display: 'block', height: '8px', width: '8px', borderRadius: '4px', background: '#c4c5c7', transition: 'width .3s ease, background-color .3s ease' })} />
               ))}
             </div>
             {p.autoplay && (
-              <button type="button" className="sfqb-pause" aria-label="Pause" data-play="Play" data-pause="Pause"
+              <button type="button" className="sfqb-pause" aria-label="Pause quotes" aria-pressed="false" data-play="Play" data-pause="Pause"
                 style={sx.buttonReset({ margin: '0 0 0 auto', fontFamily: t.font, fontSize: '13px', fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', color: t.dark ? '#ffffff' : t.heading })}>
                 Pause
               </button>

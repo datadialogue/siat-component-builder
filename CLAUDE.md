@@ -32,7 +32,9 @@ Read `docs/ADDING_A_COMPONENT.md` first. In short, components live in `src/compo
 | `src/lib/fieldPath.ts` | Maps a selected path (e.g. `rows.0.cards.2.title`) to its list items and field. Used by the inspector's item view and the preview toolbar |
 | `src/export/render.ts` | `renderDoc` → `renderToStaticMarkup` → `finalizeForAEM` → append runtime script → header and state comment |
 | `src/export/sizes.ts` | Per-part text sizes (`props._sizes`, keyed like `cards/title`) and the shared Text size, applied to the markup before builder attributes are stripped. `ctx.edit` attributes are therefore emitted in export renders too |
-| `src/export/lint.ts` | AEM checks shown in the Export dialog |
+| `src/export/lint.ts`, `src/export/a11y.ts` | AEM + WCAG 2.1 AA / ARIA checks shown in the Export dialog and Inspector A11y tab |
+| `src/export/liveEmbed.ts` | ES5 AEM-safe live embed snippet loader reading public `published/{id}` docs from Firestore REST API |
+| `src/firebase/*`, `src/cloudStore.ts` | Firebase Auth (Google Sign-In), Firestore persistent component instances, Personal & Team workspaces, version history, and Live Push (with automatic local fallback when unconfigured) |
 | `src/export/state.ts` | lz-string state comment, so exported snippets can be re-imported |
 | `src/runtime/*.es5.js` | Shared runtime (`base`, `reveal`, `hover`). Only the modules a snippet uses are included |
 | `src/store.ts` | zustand + zundo (undo/redo), per-component drafts, localStorage autosave, saved library |

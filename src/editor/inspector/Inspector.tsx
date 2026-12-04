@@ -1,23 +1,29 @@
-import { useEffect, useRef } from 'react';
-import { RotateCcw, Play, Type, Palette, Sparkles, ArrowLeft, ChevronUp, ChevronDown, Copy, Trash2, Globe, Shuffle } from 'lucide-react';
+import { useEffect, useMemo, useRef } from 'react';
+import { RotateCcw, Play, Type, Palette, Sparkles, ArrowLeft, ChevronUp, ChevronDown, Copy, Trash2, Globe, Shuffle, ShieldCheck } from 'lucide-react';
 import { useStore } from '../../store';
 import { getComponent } from '../../components/registry';
 import { COMMON_MOTION_FIELDS, COMMON_STYLE_FIELDS } from '../../lib/commonFields';
 import { walkFields, type ItemStep } from '../../lib/fieldPath';
 import type { ComponentDef, Field, Tab } from '../../lib/types';
 import { SIZE_MAX, SIZE_MIN } from '../../export/sizes';
+import { renderDoc } from '../../export/render';
+import { lintAccessibility } from '../../export/a11y';
 import { CommonFieldGroup, FieldGroup } from './Fields';
+import { A11yPanel } from './A11yPanel';
 import { cx, Help, IconButton, Tip } from '../ui';
 
 const TABS: { id: Tab; label: string; icon: typeof Type }[] = [
   { id: 'content', label: 'Content', icon: Type },
   { id: 'style', label: 'Style', icon: Palette },
   { id: 'behaviour', label: 'Motion', icon: Sparkles },
+  { id: 'a11y', label: 'A11y', icon: ShieldCheck },
 ];
 
 export function Inspector() {
-  const docComponent = useStore((s) => s.doc.component);
-  const props = useStore((s) => s.doc.props);
+  const doc = useStore((s) => s.doc);
+  const globals = useStore((s) => s.globals);
+  const docComponent = doc.component;
+  const props = doc.props;
   const tab = useStore((s) => s.ui.tab);
   const setUi = useStore((s) => s.setUi);
   const selected = useStore((s) => s.selected);
@@ -28,7 +34,13 @@ export function Inspector() {
   const def = getComponent(docComponent);
   const scroller = useRef<HTMLDivElement>(null);
   const pageMode = useStore((s) => s.mode === 'page');
-  const sectionName = useStore((s) => s.doc.name);
+  const sectionName = doc.name;
+
+  const a11yAlertCount = useMemo(() => {
+    const out = renderDoc(doc, { preview: false, includeState: false, globals });
+    if (!out.html) return 0;
+    return lintAccessibility(out.html).filter((i) => i.level === 'error' || i.level === 'warn').length;
+  }, [doc, globals]);
 
   const chain = def ? walkFields(def.fields, props, selected) : { items: [] as ItemStep[] };
   const focus = tab === 'content' ? chain.items[chain.items.length - 1] : undefined;
@@ -70,20 +82,26 @@ export function Inspector() {
         <IconButton label="Reset to defaults" onClick={() => { if (confirm('Reset this component to its defaults?')) resetDoc(); }}><RotateCcw className="size-4" /></IconButton>
       </div>
 
-      <div role="tablist" className="flex gap-1 border-b border-zinc-200 px-3 pt-2">
+      <div role="tablist" aria-label="Inspector sections" className="flex gap-1 border-b border-zinc-200 px-3 pt-2">
         {TABS.map((t) => {
           const I = t.icon;
           return (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setUi({ tab: t.id })}
-              className={cx('-mb-px flex items-center gap-1.5 border-b-2 px-2.5 pb-2 text-xs font-medium transition',
-                tab === t.id ? 'border-[#cc0633] text-zinc-900' : 'border-transparent text-zinc-500 hover:text-zinc-800')}>
-              <I className="size-3.5" />{t.label}
+            <button key={t.id} id={`insp-tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls={`insp-panel-${t.id}`} onClick={() => setUi({ tab: t.id })}
+              className={cx('-mb-px flex items-center gap-1.5 border-b-2 px-2.5 pb-2 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-sky-600',
+                tab === t.id ? 'border-[#cc0633] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900')}>
+              <I className="size-3.5" aria-hidden="true" />
+              <span>{t.label}</span>
+              {t.id === 'a11y' && a11yAlertCount > 0 && (
+                <span className="rounded-full bg-amber-100 px-1.5 text-[10px] font-bold text-amber-900 tabular-nums" aria-label={`${a11yAlertCount} accessibility alerts`}>
+                  {a11yAlertCount}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <div ref={scroller} id={`insp-panel-${tab}`} role="tabpanel" aria-labelledby={`insp-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         {tab === 'content' && (focus
           ? <ItemFocus steps={chain.items} />
           : <div className="pt-4"><FieldGroup fields={def.fields} base="props" tab="content" /></div>)}
@@ -92,7 +110,7 @@ export function Inspector() {
           <div className="space-y-6 pt-4">
             {!!def.presets?.length && (
               <section>
-                <div className="mb-2 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">Variants</div>
+                <div className="mb-2 text-[11px] font-semibold tracking-wide text-zinc-500 uppercase">Variants</div>
                 <div className="flex flex-wrap gap-1.5">
                   {def.presets.map((p, i) => (
                     <button key={p.name} type="button" onClick={() => applyPreset(i)}
@@ -115,13 +133,15 @@ export function Inspector() {
             <Section title="Animation" action={
               <div className="flex items-center gap-1">
                 <CommonActions fields={COMMON_MOTION_FIELDS} />
-                <button type="button" onClick={replay} className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100"><Play className="size-3" />Replay</button>
+                <button type="button" onClick={replay} className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100"><Play className="size-3" aria-hidden="true" />Replay</button>
               </div>
             }>
               <CommonFieldGroup fields={COMMON_MOTION_FIELDS} scope="doc" />
             </Section>
           </div>
         )}
+
+        {tab === 'a11y' && <A11yPanel />}
       </div>
     </div>
   );

@@ -47,7 +47,7 @@ export function IconButton({ label, onClick, children, active, disabled, classNa
     <Tip label={label}>
       <button type="button" aria-label={label} onClick={onClick} disabled={disabled}
         className={cx(
-          'inline-flex size-8 items-center justify-center rounded-md text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 disabled:opacity-35 disabled:hover:bg-transparent',
+          'inline-flex size-8 items-center justify-center rounded-md text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-sky-600 disabled:opacity-35 disabled:hover:bg-transparent',
           active && 'bg-zinc-900 text-white hover:bg-zinc-800 hover:text-white',
           className,
         )}>

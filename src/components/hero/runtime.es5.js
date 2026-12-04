@@ -7,6 +7,7 @@ var secs = +root.getAttribute('data-autoplay') || 0;
 var kb = root.getAttribute('data-kenburns') === '1' && !S.rm;
 var accent = root.getAttribute('data-sfub-accent') || '#fff';
 var n = slides.length, cur = -1, timer, hold = false, stopped = false;
+var status = root.querySelector('.sfuh-status');
 function zoom(s) {
 var img = s.querySelector('.sfuh-img');
 if (kb && img && img.animate) img.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }], { duration: (secs || 6) * 1000 + 1500, easing: 'linear', fill: 'forwards' });
@@ -16,7 +17,7 @@ slides.forEach(function (s) {
 s.style.visibility = 'visible';
 s.style.transition = S.rm ? 'none' : (mode === 'slide' ? 'transform .7s cubic-bezier(.2,.8,.2,1)' : 'opacity .8s ease');
 });
-function go(i) {
+function go(i, announce) {
 i = (i + n) % n;
 if (i === cur) return;
 cur = i;
@@ -38,14 +39,15 @@ d.setAttribute('aria-current', k === i ? 'true' : 'false');
 d.style.background = k === i ? accent : 'rgba(255,255,255,.45)';
 d.style.width = k === i ? '28px' : '10px';
 });
+if (announce && status) status.textContent = 'Slide ' + (i + 1) + ' of ' + n;
 zoom(slides[i]);
 }
-function tick() { if (!hold && !stopped) go(cur + 1); }
+function tick() { if (!hold && !stopped) go(cur + 1, false); }
 function restart() { clearInterval(timer); if (secs && !S.rm) timer = setInterval(tick, secs * 1000); }
-dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); restart(); }); });
+dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k, true); restart(); }); });
 var prev = root.querySelector('.sfuh-prev'), next = root.querySelector('.sfuh-next');
-if (prev) prev.addEventListener('click', function () { go(cur - 1); restart(); });
-if (next) next.addEventListener('click', function () { go(cur + 1); restart(); });
+if (prev) prev.addEventListener('click', function () { go(cur - 1, true); restart(); });
+if (next) next.addEventListener('click', function () { go(cur + 1, true); restart(); });
 var pause = root.querySelector('.sfuh-pause');
 if (pause) {
 if (!secs || S.rm) pause.style.display = 'none';
@@ -61,8 +63,10 @@ root.addEventListener('mouseleave', function () { hold = false; });
 root.addEventListener('focusin', function () { hold = true; });
 root.addEventListener('focusout', function () { hold = false; });
 root.addEventListener('keydown', function (e) {
-if (e.key === 'ArrowRight') { go(cur + 1); restart(); }
-else if (e.key === 'ArrowLeft') { go(cur - 1); restart(); }
+if (e.key === 'ArrowRight') { go(cur + 1, true); restart(); }
+else if (e.key === 'ArrowLeft') { go(cur - 1, true); restart(); }
+else if (e.key === 'Home') { e.preventDefault(); go(0, true); restart(); }
+else if (e.key === 'End') { e.preventDefault(); go(n - 1, true); restart(); }
 });
 // Touch swipe
 var x0 = null;

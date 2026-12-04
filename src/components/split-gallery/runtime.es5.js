@@ -80,12 +80,24 @@ if (nxt) nxt.addEventListener('click', function () { show(current + 1); restart(
 root.addEventListener('keydown', function (e) {
 if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); show(current + 1, true); }
 else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); show(current - 1, true); }
+else if (e.key === 'Home') { e.preventDefault(); show(0, true); }
+else if (e.key === 'End') { e.preventDefault(); show(thumbs.length - 1, true); }
 });
-// Optional autoplay (pauses on hover/focus, off for reduced motion).
-var secs = +root.getAttribute('data-autoplay') || 0, timer;
+// Optional autoplay (pauses on hover/focus or pause button, off for reduced motion).
+var secs = +root.getAttribute('data-autoplay') || 0, timer, stopped = false;
+var pauseBtn = q('pause');
+if (pauseBtn) {
+if (!secs || rm) pauseBtn.style.display = 'none';
+pauseBtn.addEventListener('click', function () {
+stopped = !stopped;
+pauseBtn.setAttribute('aria-pressed', stopped ? 'true' : 'false');
+pauseBtn.setAttribute('aria-label', stopped ? 'Play slideshow' : 'Pause slideshow');
+pauseBtn.innerHTML = stopped ? '&#9654;' : '&#10073;&#10073;';
+});
+}
 function restart() {
 clearInterval(timer);
-if (secs && !rm) timer = setInterval(function () { if (!hovering) show(current + 1); }, secs * 1000);
+if (secs && !rm) timer = setInterval(function () { if (!hovering && !stopped) show(current + 1); }, secs * 1000);
 }
 // Builder preview: selecting an item in the editor shows it.
 root.addEventListener('sfub:focus', function (e) { if (e.detail && e.detail.key === 'items') show(e.detail.index); });

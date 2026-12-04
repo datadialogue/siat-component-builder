@@ -18,6 +18,8 @@ if (i > 0) el.style.setProperty(d.slice(0, i).trim(), d.slice(i + 1).trim());
 });
 };
 S.arr = S.arr || function (list) { return Array.prototype.slice.call(list || []); };
+// Accessible keyboard focus indicator inside SFU AEM (where <style> in markup is stripped).
+S.css('sfub-a11y', '[data-sfub] :focus-visible{outline:3px solid #0b78e6;outline-offset:2px;}[data-sfub] .sfub-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}');
 S.boot = S.boot || function () {
 var roots = document.querySelectorAll('[data-sfub]');
 for (var i = 0; i < roots.length; i++) {

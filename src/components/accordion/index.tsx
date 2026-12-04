@@ -83,10 +83,12 @@ export default defineComponent<Props>({
     const iconGlyph = p.icon === 'plus' ? '+' : '⌄';
     const iconOpen = p.icon === 'plus' ? 'rotate(45deg)' : 'rotate(180deg)';
 
+    const headingId = p.sectionTitle ? `${ctx.id}-heading` : undefined;
     return (
       <div {...ctx.root('accordion', { padding: t.bg === 'transparent' ? 0 : '24px' })}
+        {...(headingId && !ctx.common.ariaLabel?.trim() ? { role: 'region', 'aria-labelledby': headingId } : {})}
         data-single={p.singleOpen ? '1' : '0'} data-smooth={p.smooth ? '1' : '0'} data-on={v.on} data-off={v.off}>
-        {p.sectionTitle && <h2 {...ctx.edit('sectionTitle', 'text')} style={sx.heading(30, { margin: '0 0 16px 0' })}>{p.sectionTitle}</h2>}
+        {p.sectionTitle && <h2 id={headingId} {...ctx.edit('sectionTitle', 'text')} style={sx.heading(30, { margin: '0 0 16px 0' })}>{p.sectionTitle}</h2>}
         <div style={{ margin: 0, padding: 0, borderTop: p.variant === 'lines' ? `1px solid ${t.border}` : 0 }}>
           {p.items.map((it, i) => (
             <details key={it._id ?? i} className="sfua-item" open={it.open || undefined} {...ctx.item('items', i)} {...ctx.reveal()}

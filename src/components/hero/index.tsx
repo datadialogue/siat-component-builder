@@ -120,7 +120,7 @@ export default defineComponent<Props>({
         data-mode={p.mode}
         {...(multi && p.autoplay ? { 'data-autoplay': String(p.autoplay) } : {})}
         {...(p.kenburns ? { 'data-kenburns': '1' } : {})}
-        {...(multi ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Featured' } : {})}
+        {...(multi ? { role: 'region', 'aria-roledescription': 'carousel', 'aria-label': ctx.common.ariaLabel?.trim() || 'Featured' } : {})}
       >
         <div className="sfuh-track" style={{ display: 'grid', margin: 0, padding: 0 }}>
           {slides.map((s, i) => (
@@ -163,16 +163,20 @@ export default defineComponent<Props>({
           </>
         )}
         {multi && (
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: '16px', zIndex: 3, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', margin: 0, padding: 0 }}>
-            {p.showDots && slides.map((_, i) => (
-              <button key={i} type="button" className="sfuh-dot" aria-label={`Show slide ${i + 1}`} aria-current={i === 0 ? 'true' : 'false'}
-                style={sx.buttonReset({ width: i === 0 ? '28px' : '10px', height: '10px', borderRadius: '5px', background: i === 0 ? (t.accent === '#ffffff' ? '#ffffff' : t.accent) : 'rgba(255,255,255,.45)', transition: 'width .3s ease, background-color .3s ease' })} />
-            ))}
-            {p.autoplay > 0 && (
-              <button type="button" className="sfuh-pause" aria-label="Pause slideshow" aria-pressed="false"
-                style={sx.buttonReset({ width: '28px', height: '28px', margin: '0 0 0 8px', borderRadius: '50%', background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: '10px', lineHeight: '28px', textAlign: 'center', letterSpacing: '-2px' })}>&#10073;&#10073;</button>
-            )}
-          </div>
+          <>
+            <div className="sfuh-status" aria-live="polite" aria-atomic="true"
+              style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} />
+            <div role="group" aria-label="Slide controls" style={{ position: 'absolute', left: 0, right: 0, bottom: '16px', zIndex: 3, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', margin: 0, padding: 0 }}>
+              {p.showDots && slides.map((_, i) => (
+                <button key={i} type="button" className="sfuh-dot" aria-label={`Show slide ${i + 1} of ${slides.length}`} aria-current={i === 0 ? 'true' : 'false'}
+                  style={sx.buttonReset({ width: i === 0 ? '28px' : '10px', height: '10px', borderRadius: '5px', background: i === 0 ? (t.accent === '#ffffff' ? '#ffffff' : t.accent) : 'rgba(255,255,255,.45)', transition: 'width .3s ease, background-color .3s ease' })} />
+              ))}
+              {p.autoplay > 0 && (
+                <button type="button" className="sfuh-pause" aria-label="Pause slideshow" aria-pressed="false"
+                  style={sx.buttonReset({ width: '28px', height: '28px', margin: '0 0 0 8px', borderRadius: '50%', background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: '10px', lineHeight: '28px', textAlign: 'center', letterSpacing: '-2px' })}>&#10073;&#10073;</button>
+              )}
+            </div>
+          </>
         )}
       </div>
     );

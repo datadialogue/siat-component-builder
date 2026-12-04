@@ -7,6 +7,12 @@
 }
 body { margin: 0; }
 
+/* Consistent keyboard focus ring across the builder UI (WCAG 2.4.7) */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #0b78e6;
+  outline-offset: 2px;
+}
+
 /* Rich text editor content */
 .rte p { margin: 0 0 .6em; }
 .rte p:last-child { margin-bottom: 0; }

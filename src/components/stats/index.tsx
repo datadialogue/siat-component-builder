@@ -85,9 +85,9 @@ export default defineComponent<Props>({
         {...(p.countUp ? { 'data-dur': String(p.countDuration) } : {})}>
         {p.heading && <h2 {...ctx.edit('heading', 'text')} style={sx.heading(32, { margin: p.intro ? '0 0 8px 0' : '0 0 28px 0' })}>{p.heading}</h2>}
         {p.intro && <p {...ctx.edit('intro', 'text')} style={sx.text({ color: t.muted, margin: '0 0 28px 0', maxWidth: center ? 'none' : '640px' })}>{p.intro}</p>}
-        <div style={sx.grid(Number(p.columns) || 4, 170, 24)}>
+        <div role="list" style={sx.grid(Number(p.columns) || 4, 170, 24)}>
           {p.stats.map((s, i) => (
-            <div key={s._id ?? i} {...ctx.item('stats', i)} {...ctx.reveal()} {...ctx.hover()} style={{ margin: 0, boxSizing: 'border-box', ...cell[p.variant] }}>
+            <div key={s._id ?? i} role="listitem" {...ctx.item('stats', i)} {...ctx.reveal()} {...ctx.hover()} style={{ margin: 0, boxSizing: 'border-box', ...cell[p.variant] }}>
               <div style={sx.heading(SIZES[p.size], { color: numColor, lineHeight: 1, margin: '0 0 8px 0', whiteSpace: 'nowrap' })}>
                 {s.prefix}<span className="sfus-num" {...ctx.edit(`stats.${i}.value`, 'text')}>{s.value}</span>{s.suffix}
               </div>

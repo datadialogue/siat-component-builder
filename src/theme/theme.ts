@@ -269,6 +269,7 @@ export const DEFAULT_COMMON: Common = {
   stagger: 80,
   easing: 'smooth',
   hover: 'none',
+  ariaLabel: '',
 };
 
 /** Defaults before global settings existed (v1 docs stored every value). Used to migrate them. */

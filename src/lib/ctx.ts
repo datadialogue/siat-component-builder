@@ -35,6 +35,10 @@ export function makeCtx(common: Common, id: string, preview: boolean): RenderCtx
           ...style,
         },
       };
+      if (common.ariaLabel && common.ariaLabel.trim()) {
+        attrs.role = 'region';
+        attrs['aria-label'] = common.ariaLabel.trim();
+      }
       if (animOn) {
         attrs['data-sfub-anim'] = common.entrance;
         attrs['data-sfub-dur'] = String(common.duration);

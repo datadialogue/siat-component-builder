@@ -1,10 +1,14 @@
 import { parse } from 'acorn';
+import { lintAccessibility } from './a11y';
 
 export type LintLevel = 'error' | 'warn' | 'info';
 export interface LintIssue {
   level: LintLevel;
   code: string;
   message: string;
+  category?: 'aem' | 'a11y';
+  wcag?: string;
+  fix?: string;
 }
 
 /** SFU's CMS docs recommend keeping an HTML component under this many characters. */
@@ -17,7 +21,7 @@ export const LARGE_CHARS = 30000;
  */
 export function lintForAEM(html: string): LintIssue[] {
   const issues: LintIssue[] = [];
-  const add = (level: LintLevel, code: string, message: string) => issues.push({ level, code, message });
+  const add = (level: LintLevel, code: string, message: string) => issues.push({ level, code, message, category: 'aem' });
 
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
@@ -80,6 +84,12 @@ export function lintForAEM(html: string): LintIssue[] {
   const len = html.length;
   if (len > LARGE_CHARS) add('warn', 'size', `${len.toLocaleString()} characters — very large. Consider fewer items or turning off "edit data".`);
   else if (len > SFU_RECOMMENDED_CHARS) add('info', 'size', `${len.toLocaleString()} characters. SFU recommends ≤ 4,000, but larger snippets work.`);
+
+  for (const a of lintAccessibility(html)) {
+    // Avoid duplicating the basic missing-alt check above
+    if (a.code === 'a11y-img-no-alt' && noAlt) continue;
+    issues.push({ ...a, category: 'a11y' });
+  }
 
   return issues;
 }

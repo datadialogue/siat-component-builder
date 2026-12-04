@@ -149,8 +149,9 @@ export default defineComponent<Props>({
             if (c.kind === 'image') {
               const hasText = !!(c.eyebrow || c.title);
               const Tag = c.link1Url ? 'a' : 'div';
+              const fallbackLabel = c.link1Url && !hasText && !c.image.alt?.trim() ? (c.link1Label || `Tile ${i + 1}`) : undefined;
               return (
-                <Tag key={c._id ?? i} {...(c.link1Url ? { href: c.link1Url } : {})} {...ctx.item('tiles', i)} {...ctx.reveal()} {...ctx.hover()}
+                <Tag key={c._id ?? i} {...(c.link1Url ? { href: c.link1Url, ...(fallbackLabel ? { 'aria-label': fallbackLabel } : {}) } : {})} {...ctx.item('tiles', i)} {...ctx.reveal()} {...ctx.hover()}
                   style={{ ...tileBase(c.wide), display: 'block', background: SFU.charcoal, color: '#ffffff', textDecoration: 'none' }}>
                   <img src={c.image.src} alt={c.image.alt} loading="lazy" {...ctx.edit(`tiles.${i}.image`, 'image')} style={sx.imgFill('cover', c.image.pos)} />
                   {hasText && (

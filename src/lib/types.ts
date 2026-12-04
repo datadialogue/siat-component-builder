@@ -8,7 +8,7 @@ import type { Sx } from './sx';
  * component never needs editor code. Keys are relative to `props`.
  * ------------------------------------------------------------------ */
 
-export type Tab = 'content' | 'style' | 'behaviour';
+export type Tab = 'content' | 'style' | 'behaviour' | 'a11y';
 
 interface FieldBase {
   key: string;
@@ -88,6 +88,8 @@ export interface Common {
   stagger: number;
   easing: 'smooth' | 'spring' | 'linear';
   hover: 'none' | 'lift' | 'zoom' | 'glow';
+  /** Optional ARIA landmark label (adds role="region" aria-label="..."). */
+  ariaLabel: string;
 }
 
 /* ------------------------------------------------------------------ *

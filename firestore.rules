@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userEmail() {
+      return signedIn() && request.auth.token.email != null
+        ? request.auth.token.email.lower()
+        : '';
+    }
+
+    function isTeamMemberData(teamData) {
+      return signedIn() && (
+        teamData.ownerId == request.auth.uid ||
+        (teamData.memberUids is list && request.auth.uid in teamData.memberUids) ||
+        (teamData.memberEmails is list && userEmail() != '' && userEmail() in teamData.memberEmails)
+      );
+    }
+
+    function isTeamMember(teamId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/teams/$(teamId)) &&
+        isTeamMemberData(get(/databases/$(database)/documents/teams/$(teamId)).data);
+    }
+
+    function canAccessWorkspace(data) {
+      return signedIn() && (
+        (data.workspaceKind == 'personal' && data.ownerId == request.auth.uid) ||
+        (data.workspaceKind == 'team' && isTeamMember(data.workspaceId))
+      );
+    }
+
+    // User profiles
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // User-created teams
+    match /teams/{teamId} {
+      allow read: if isTeamMemberData(resource.data);
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow update: if isTeamMemberData(resource.data)
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Persistent component instances + revision history
+    match /components/{componentId} {
+      allow read: if canAccessWorkspace(resource.data);
+      allow create: if canAccessWorkspace(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if canAccessWorkspace(resource.data)
+        && canAccessWorkspace(request.resource.data);
+      allow delete: if canAccessWorkspace(resource.data);
+
+      match /revisions/{revisionId} {
+        allow read, write: if exists(/databases/$(database)/documents/components/$(componentId))
+          && canAccessWorkspace(get(/databases/$(database)/documents/components/$(componentId)).data);
+      }
+    }
+
+    // Publicly readable published HTML snapshots for AEM Live Embeds.
+    // Anyone on sfu.ca can fetch the rendered HTML; only the owner or team members can push updates.
+    match /published/{componentId} {
+      allow read: if true;
+      allow create: if canAccessWorkspace(request.resource.data);
+      allow update: if canAccessWorkspace(resource.data)
+        && canAccessWorkspace(request.resource.data);
+      allow delete: if canAccessWorkspace(resource.data);
+    }
+
+    // Saved mockup pages (personal or team)
+    match /pages/{pageId} {
+      allow read: if canAccessWorkspace(resource.data);
+      allow create: if canAccessWorkspace(request.resource.data)
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update: if canAccessWorkspace(resource.data)
+        && canAccessWorkspace(request.resource.data);
+      allow delete: if canAccessWorkspace(resource.data);
+    }
+  }
+}

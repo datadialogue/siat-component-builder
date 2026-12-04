@@ -115,14 +115,18 @@ export default defineComponent<Props>({
           </div>
         )}
         {p.filter && tags.length > 1 && (
-          <div className="sfuc-filters" role="toolbar" aria-label="Filter" style={{ display: 'none', flexWrap: 'wrap', gap: '8px', margin: '0 0 20px 0', padding: 0 }}>
-            {['', ...tags].map((tag) => (
-              <button key={tag || 'all'} type="button" data-tag={tag} aria-pressed={tag === '' ? 'true' : 'false'}
-                style={sx.buttonReset({ padding: '7px 16px', border: `1px solid ${t.border}`, borderRadius: t.pill, fontFamily: t.font, fontSize: '14px', fontWeight: 700, color: t.text, transition: 'background-color .2s ease, color .2s ease' })}>
-                {tag || 'All'}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="sfuc-filters" role="toolbar" aria-label="Filter cards by tag" style={{ display: 'none', flexWrap: 'wrap', gap: '8px', margin: '0 0 20px 0', padding: 0 }}>
+              {['', ...tags].map((tag) => (
+                <button key={tag || 'all'} type="button" data-tag={tag} aria-pressed={tag === '' ? 'true' : 'false'}
+                  style={sx.buttonReset({ padding: '7px 16px', border: `1px solid ${t.border}`, borderRadius: t.pill, fontFamily: t.font, fontSize: '14px', fontWeight: 700, color: t.text, transition: 'background-color .2s ease, color .2s ease' })}>
+                  {tag || 'All'}
+                </button>
+              ))}
+            </div>
+            <div className="sfuc-status" aria-live="polite" aria-atomic="true"
+              style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }} />
+          </>
         )}
         <div style={sx.grid(cols, cols >= 4 ? 200 : 240, 24)}>
           {p.cards.map((c, i) => {
@@ -148,11 +152,11 @@ export default defineComponent<Props>({
                 <h3 {...ctx.edit(`cards.${i}.title`, 'text')} style={sx.heading(21, { color: overlay ? '#ffffff' : t.heading, margin: '0 0 8px 0' })}>{c.title}</h3>
                 {p.showText && c.text && <p {...ctx.edit(`cards.${i}.text`, 'text')} style={sx.text({ color: overlay ? 'rgba(255,255,255,.9)' : fg, fontSize: '16px', margin: '0 0 14px 0' })}>{c.text}</p>}
                 {p.linkMode === 'text' && c.linkLabel && (
-                  <a href={c.url} {...ctx.edit(`cards.${i}.linkLabel`, 'text')} style={sx.link({ marginTop: 'auto', fontFamily: t.font, fontSize: '15px', fontWeight: 700, color: overlay ? '#ffffff' : t.link })}>{c.linkLabel} &rarr;</a>
+                  <a href={c.url} aria-label={c.title ? `${c.linkLabel}: ${c.title}` : undefined} {...ctx.edit(`cards.${i}.linkLabel`, 'text')} style={sx.link({ marginTop: 'auto', fontFamily: t.font, fontSize: '15px', fontWeight: 700, color: overlay ? '#ffffff' : t.link })}>{c.linkLabel} &rarr;</a>
                 )}
                 {p.linkMode === 'button' && c.linkLabel && (
                   <div style={{ marginTop: 'auto', padding: 0 }}>
-                    <a href={c.url} {...ctx.edit(`cards.${i}.linkLabel`, 'text')} style={sx.button('secondary', { padding: '9px 18px', fontSize: '14px' })}>{c.linkLabel}</a>
+                    <a href={c.url} aria-label={c.title ? `${c.linkLabel}: ${c.title}` : undefined} {...ctx.edit(`cards.${i}.linkLabel`, 'text')} style={sx.button('secondary', { padding: '9px 18px', fontSize: '14px' })}>{c.linkLabel}</a>
                   </div>
                 )}
                 {p.linkMode === 'card' && c.linkLabel && !overlay && (
